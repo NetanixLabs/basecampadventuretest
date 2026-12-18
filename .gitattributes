@@ -1,0 +1,12 @@
+# Shell scripts and server files run on Linux: always LF line endings,
+# also when the repository is edited on Windows.
+* text=auto
+*.sh text eol=lf
+deploy/* text eol=lf
+.github/workflows/* text eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.pdf binary
+*.woff binary
+*.woff2 binary

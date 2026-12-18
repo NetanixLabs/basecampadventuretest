@@ -107,10 +107,50 @@ On the server, compare every URL Google knows from the old site against the new 
 cd /srv/basecamp/app && node scripts/check-urls.mjs http://127.0.0.1:3000
 ```
 
-Then move DNS to the new server. Submit `https://basecampadventure.com/sitemap.xml`
-in Google Search Console.
+Then move DNS to the new server (step 1).
 
-## Every update after that
+If the server was tested before DNS pointed at it, Caddy was set to
+self-signed test certificates (a `local_certs` line at the top of
+`/etc/caddy/Caddyfile`). As soon as the four DNS records point here, switch to
+real certificates:
+
+```bash
+sed -i '/TEMPORARY until DNS/,/local_certs/d' /etc/caddy/Caddyfile && systemctl reload caddy
+```
+
+Check with `curl -I https://basecampadventure.com/` from any computer: it must
+answer without a certificate warning. Then submit
+`https://basecampadventure.com/sitemap.xml` in Google Search Console.
+
+## Every update after that: automatic (CI/CD)
+
+Push to `main` and GitHub does the rest:
+
+1. **Check** (`.github/workflows/check.yml`): type check, lint and a full
+   production build. A red check stops here; nothing reaches the server.
+2. **Deploy** (`.github/workflows/deploy.yml`): only when Check passed on
+   `main`, GitHub connects to the server with a deploy-only key and runs
+   `deploy/deploy.sh` (below). One deploy at a time. Progress and the result
+   show in the repository's Actions tab, and in
+   `/srv/basecamp/backups/deploy.log` on the server.
+
+Set up once:
+
+```bash
+bash /srv/basecamp/repo/deploy/install-ci-deploy.sh "ssh-ed25519 AAAA... github-actions-deploy"
+```
+
+Then in GitHub: Settings → Secrets and variables → Actions → New repository secret:
+
+| Secret | Value |
+| --- | --- |
+| `DEPLOY_HOST` | the server's IP address |
+| `DEPLOY_SSH_KEY` | the whole private deploy key file |
+| `DEPLOY_KNOWN_HOSTS` | `IP ssh-ed25519 AAAA...` from `/etc/ssh/ssh_host_ed25519_key.pub` |
+
+The deploy key can only start a deploy: it can't open a shell or read files.
+A deploy can also be started by hand from Actions → Deploy → Run workflow, or on
+the server:
 
 ```bash
 sudo -u basecamp bash /srv/basecamp/repo/deploy/deploy.sh
