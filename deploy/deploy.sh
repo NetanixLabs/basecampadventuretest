@@ -35,6 +35,9 @@ echo "== 2/5 Build $STAMP (the live site keeps running)"
 git -C "$ROOT/repo" fetch --quiet origin main
 git -C "$ROOT/repo" reset --quiet --hard origin/main
 mkdir -p "$NEW"
+# An unfinished or failed build is removed, so a rollback can never pick it.
+SWITCHED=0
+trap '[ "$SWITCHED" = 1 ] || rm -rf "$NEW"' EXIT
 git -C "$ROOT/repo" archive HEAD | tar -x -C "$NEW"
 cd "$NEW"
 npm ci --no-audit --no-fund
@@ -48,6 +51,7 @@ npm run admin:fixes
 
 echo "== 4/5 Switch"
 ln -sfn "$NEW" "$ROOT/app.next" && mv -Tf "$ROOT/app.next" "$ROOT/app"
+SWITCHED=1
 sudo systemctl restart basecamp
 
 echo "== 5/5 Health check"
@@ -72,4 +76,5 @@ fi
 
 # Keep the last 5 releases for instant rollback.
 ls -1dt "$ROOT"/releases/*/ | tail -n +6 | xargs -r rm -rf
+find "$ROOT/releases" -mindepth 1 -maxdepth 1 -type d ! -exec test -e "{}/.next/BUILD_ID" \; -mmin +60 -exec rm -rf {} +
 echo "Live: $STAMP (previous: $(basename "${PREV:-none}")). Roll back with: bash $ROOT/repo/deploy/rollback.sh"

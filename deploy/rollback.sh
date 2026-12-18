@@ -9,9 +9,10 @@ CURRENT="$(readlink -f "$ROOT/app")"
 if [ -n "${1:-}" ]; then
   TARGET="$ROOT/releases/$1"
 else
-  TARGET="$(ls -1dt "$ROOT"/releases/*/ | sed 's#/$##' | grep -vx "$CURRENT" | head -1)"
+  # The newest complete release (with a finished build) that isn't live.
+  TARGET="$(for d in $(ls -1dt "$ROOT"/releases/*/ | sed 's#/$##'); do [ "$d" != "$CURRENT" ] && [ -f "$d/.next/BUILD_ID" ] && echo "$d" && break; done)"
 fi
-[ -d "$TARGET" ] || { echo "No such release: ${TARGET:-none}"; ls -1 "$ROOT/releases"; exit 1; }
+[ -d "$TARGET" ] && [ -f "$TARGET/.next/BUILD_ID" ] || { echo "No such release: ${TARGET:-none}"; ls -1 "$ROOT/releases"; exit 1; }
 ln -sfn "$TARGET" "$ROOT/app.next" && mv -Tf "$ROOT/app.next" "$ROOT/app"
 sudo systemctl restart basecamp
 echo "Rolled back to $(basename "$TARGET")."
