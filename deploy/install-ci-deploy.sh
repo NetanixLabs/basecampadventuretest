@@ -4,8 +4,9 @@
 # The key may only start a deploy (forced command); it can't open a shell.
 set -euo pipefail
 ROOT=/srv/basecamp
-KEY="${1:?Give the deploy key's public line in quotes}"
-[[ "$KEY" =~ ^ssh-ed25519\ [A-Za-z0-9+/=]+(\ .*)?$ ]] || { echo "That doesn't look like an ssh-ed25519 public key."; exit 1; }
+KEY="${1:?Give the public deploy key line in quotes}"
+re='^ssh-ed25519 [A-Za-z0-9+/=]+( [A-Za-z0-9@._-]*)?$'
+[[ $KEY =~ $re ]] || { echo "That is not an ssh-ed25519 public key line."; exit 1; }
 
 install -d -o basecamp -g basecamp -m 755 "$ROOT/bin"
 install -o root -g root -m 755 "$ROOT/repo/deploy/ci-deploy.sh" "$ROOT/bin/ci-deploy"
