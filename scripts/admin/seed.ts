@@ -141,8 +141,10 @@ async function owner() {
     console.log("\nNo users yet. Create the first account with:\n  SEED_OWNER_EMAIL=you@example.com SEED_OWNER_NAME='Your Name' npm run admin:import");
     return;
   }
-  const generated = !process.env.SEED_OWNER_PASSWORD;
-  const password = process.env.SEED_OWNER_PASSWORD ?? randomBytes(12).toString("base64url");
+  // An empty SEED_OWNER_PASSWORD= line (as in .env.example) means "make one".
+  const given = (process.env.SEED_OWNER_PASSWORD ?? "").trim();
+  const generated = !given;
+  const password = given || randomBytes(18).toString("base64url");
   await db.user.create({ data: { email, name: process.env.SEED_OWNER_NAME ?? "Owner", role: "owner", passwordHash: await hashPassword(password) } });
   console.log(`\nOwner account created: ${email}${generated ? `\nTemporary password (shown once): ${password}\nSign in, then change it under Account.` : ""}`);
 }
