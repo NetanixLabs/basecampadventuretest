@@ -11,7 +11,7 @@ type Status = Record<ConfigKey, { fromAdmin: boolean; set: boolean; value: strin
 const GROUPS: { title: string; info: string; keys: { k: ConfigKey; l: string; secret?: boolean; placeholder?: string; info?: string; multiline?: boolean }[] }[] = [
   {
     title: "WeTravel payments",
-    info: "From WeTravel → Profile → API. With the API key, every booking gets its own WeTravel checkout with the exact price. The webhook secret lets WeTravel tell the website when a payment is made (address: https://basecampadventure.com/api/webhooks/wetravel).",
+    info: "From WeTravel → Profile → API. With the API key, every booking gets its own WeTravel checkout with the exact price. The webhook secret lets WeTravel tell the website when a payment is made (address, with the slash at the end: https://basecampadventure.com/api/webhooks/wetravel/).",
     keys: [
       { k: "WETRAVEL_API_KEY", l: "API key", secret: true },
       { k: "WETRAVEL_ENV", l: "Mode", placeholder: "production or sandbox", info: "Use sandbox for testing with WeTravel's demo site, production for real payments." },

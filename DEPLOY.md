@@ -91,7 +91,7 @@ with an authenticator app. Keep the backup codes somewhere safe.
 In WeTravel: Profile → Edit Profile → Webhooks → **Yes**, then add the endpoint
 
 ```
-https://basecampadventure.com/api/webhooks/wetravel
+https://basecampadventure.com/api/webhooks/wetravel/
 ```
 
 with the events `payment.created`, `payment.updated` and `transaction.updated`.

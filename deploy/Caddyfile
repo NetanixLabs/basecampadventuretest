@@ -21,6 +21,12 @@ www.basecampadventure.com {
 basecampadventure.com, admin.basecampadventure.com, my.basecampadventure.com {
 	encode zstd gzip
 
+	# Only the methods the site uses; anything else (TRACE, CONNECT…) is refused here.
+	@oddmethod not method GET HEAD POST PUT PATCH DELETE OPTIONS
+	handle @oddmethod {
+		respond 405
+	}
+
 	# Uploaded photos and videos: straight from disk, cached for a year
 	# (their names change whenever the file changes).
 	handle /uploads/* {
