@@ -42,6 +42,12 @@ git -C "$ROOT/repo" archive HEAD | tar -x -C "$NEW"
 cd "$NEW"
 npm ci --no-audit --no-fund
 npm run build
+# Resized photos are kept in one shared folder, so an update doesn't throw
+# them away and make every photo slow again on its first view.
+mkdir -p "$ROOT/cache/images"
+mkdir -p "$NEW/.next/cache"
+rm -rf "$NEW/.next/cache/images"
+ln -sfn "$ROOT/cache/images" "$NEW/.next/cache/images"
 
 echo "== 3/5 Database migrations"
 npx prisma migrate deploy
