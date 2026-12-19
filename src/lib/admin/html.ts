@@ -14,7 +14,7 @@ const OPTIONS: sanitizeHtml.IOptions = {
   ],
   allowedAttributes: {
     a: ["href", "title", "target", "rel", "aria-label"],
-    img: ["src", "alt", "width", "height", "loading", "decoding", "title"],
+    img: ["src", "alt", "width", "height", "loading", "decoding", "title", "class"],
     iframe: ["src", "title", "allow", "allowfullscreen", "width", "height", "frameborder"],
     span: ["class", "data-meters"],
     div: ["class", "data-youtube-video"],
@@ -26,7 +26,7 @@ const OPTIONS: sanitizeHtml.IOptions = {
     figure: ["class"],
     "*": [],
   },
-  allowedClasses: { span: ["measurement"], div: ["table-wrap", "video"], figure: ["wp-block-image", "wide"] },
+  allowedClasses: { span: ["measurement"], div: ["table-wrap", "video"], figure: ["wp-block-image", "wide"], img: ["img-sm", "img-md", "img-lg", "img-left", "img-right", "img-center"] },
   allowedSchemes: ["http", "https", "mailto", "tel"],
   allowedSchemesAppliedToAttributes: ["href", "src"],
   allowProtocolRelative: false,

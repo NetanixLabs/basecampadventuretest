@@ -412,6 +412,21 @@
   height: auto;
   background: var(--snow-2);
 }
+/* Photo size and position chosen in the editor (img-sm/md/lg, img-left/right/center).
+   Photos without these classes stay full width, as before. */
+:is(.prose-trail, .prose-admin) img:is(.img-sm, .img-md, .img-lg, .img-center) { display: block; margin-inline: auto; }
+:is(.prose-trail, .prose-admin) img.img-sm { width: 70%; }
+:is(.prose-trail, .prose-admin) img.img-md { width: 85%; }
+:is(.prose-trail, .prose-admin) img.img-lg { width: 100%; }
+@media (min-width: 640px) {
+  :is(.prose-trail, .prose-admin) img.img-sm { width: 40%; }
+  :is(.prose-trail, .prose-admin) img.img-md { width: 60%; }
+  :is(.prose-trail, .prose-admin) img.img-lg { width: 80%; }
+  :is(.prose-trail, .prose-admin) img.img-left { float: left; margin: 0.35em 1.5em 1em 0; }
+  :is(.prose-trail, .prose-admin) img.img-right { float: right; margin: 0.35em 0 1em 1.5em; }
+  :is(.prose-trail, .prose-admin) :is(h2, h3, h4, hr, table, .table-wrap, .video) { clear: both; }
+}
+:is(.prose-trail, .prose-admin):has(img.img-left, img.img-right)::after { content: ""; display: table; clear: both; }
 .prose-trail figure figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.5rem; text-align: center; }
 .prose-trail blockquote {
   border-left: 3px solid var(--marigold);

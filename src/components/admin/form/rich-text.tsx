@@ -10,7 +10,7 @@ import Placeholder from "@tiptap/extension-placeholder";
 import { Table, TableCell, TableHeader, TableRow } from "@tiptap/extension-table";
 import Youtube from "@tiptap/extension-youtube";
 import {
-  ArrowLeftRight, Bold, Code2, FileText, Trash2, Heading2, Heading3, Heading4, ImagePlus, Italic, Link2, List, ListOrdered, Minus, Quote, Redo2, Table as TableIcon, Underline, Undo2, Clapperboard as YoutubeIcon,
+  AlignCenter, AlignLeft, AlignRight, ArrowLeftRight, Bold, Code2, FileText, Trash2, Heading2, Heading3, Heading4, ImagePlus, Italic, Link2, List, ListOrdered, Maximize2, Minimize2, Minus, Quote, Redo2, RemoveFormatting, Strikethrough, Table as TableIcon, Underline, Undo2, Clapperboard as YoutubeIcon,
 } from "lucide-react";
 import { MediaPicker, UploadBar, uploadMany, type Progress } from "@/components/admin/form/media-field";
 import { cn } from "@/lib/utils";
@@ -24,6 +24,21 @@ const Measurement = Mark.create({
 });
 
 /**
+ * Photos can be sized (small, medium, large, full) and placed left or right with
+ * the text wrapping around them, or centred. Both are saved as classes
+ * (img-sm/md/lg, img-left/right/center) that the site's styles understand.
+ */
+const SizedImage = Image.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      size: { default: null, parseHTML: (el) => el.className.match(/\bimg-(sm|md|lg)\b/)?.[1] ?? null, renderHTML: (a) => (a.size ? { class: `img-${a.size}` } : {}) },
+      align: { default: null, parseHTML: (el) => el.className.match(/\bimg-(left|right|center)\b/)?.[1] ?? null, renderHTML: (a) => (a.align ? { class: `img-${a.align}` } : {}) },
+    };
+  },
+});
+
+/**
  * The writing editor used for blogs, pages and trip text. It feels like a
  * word processor, and produces clean HTML that matches the site's styles.
  */
@@ -32,6 +47,7 @@ export function RichText({ value, onChange, minimal }: { value: string; onChange
   const [picker, setPicker] = useState<"insert" | "replace" | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [full, setFull] = useState(false);
   const last = useRef(value);
   const editorRef = useRef<Editor | null>(null);
 
@@ -57,7 +73,7 @@ export function RichText({ value, onChange, minimal }: { value: string; onChange
     immediatelyRender: false,
     extensions: [
       StarterKit.configure({ heading: { levels: [2, 3, 4] }, link: { openOnClick: false, autolink: true, defaultProtocol: "https" } }),
-      Image.configure({ inline: false }),
+      SizedImage.configure({ inline: false }),
       Placeholder.configure({ placeholder: minimal ? "Write here…" : "Start writing. Use headings (H2) to break it into sections." }),
       Table.configure({ resizable: false }),
       TableRow,
@@ -92,6 +108,16 @@ export function RichText({ value, onChange, minimal }: { value: string; onChange
 
   useEffect(() => { editorRef.current = editor; }, [editor]);
 
+  // Full-screen writing: the page behind stops scrolling, and Esc closes it.
+  useEffect(() => {
+    if (!full) return;
+    const before = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector("[role=dialog]")) setFull(false); };
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = before; window.removeEventListener("keydown", onKey); };
+  }, [full]);
+
   // When the value changes from outside (e.g. an older version restored), show it.
   useEffect(() => {
     if (editor && value !== last.current) {
@@ -104,8 +130,11 @@ export function RichText({ value, onChange, minimal }: { value: string; onChange
 
   return (
     // overflow-clip (not hidden) keeps the rounded corners and still lets the toolbar stick while scrolling.
-    <div className="overflow-clip rounded-2xl border border-line bg-card focus-within:border-pine">
-      {editor ? <Toolbar editor={editor} minimal={minimal} source={source} setSource={setSource} onImage={() => setPicker("insert")} onReplaceImage={() => setPicker("replace")} /> : <div className="h-11 border-b border-line" />}
+    <div
+      className={cn("rounded-2xl border border-line bg-card focus-within:border-pine", full ? "fixed inset-0 z-50 overflow-y-auto rounded-none border-0" : "overflow-clip")}
+      style={full ? ({ "--editor-sticky": "0px" } as React.CSSProperties) : undefined}
+    >
+      {editor ? <Toolbar editor={editor} minimal={minimal} source={source} setSource={setSource} onImage={() => setPicker("insert")} onReplaceImage={() => setPicker("replace")} full={full} setFull={setFull} /> : <div className="h-11 border-b border-line" />}
       {source ? (
         <textarea
           value={value}
@@ -116,7 +145,7 @@ export function RichText({ value, onChange, minimal }: { value: string; onChange
           aria-label="HTML source"
         />
       ) : (
-        <EditorContent editor={editor} />
+        <EditorContent editor={editor} className={cn(full && "mx-auto w-full max-w-3xl py-6")} />
       )}
       {!minimal ? <div className="border-t border-line px-4 py-1.5 text-right text-xs text-muted">{words.toLocaleString()} words · about {Math.max(1, Math.round(words / 220))} min read</div> : null}
       {progress ? <div className="border-t border-line p-2"><UploadBar progress={progress} /></div> : null}
@@ -142,7 +171,7 @@ export function RichText({ value, onChange, minimal }: { value: string; onChange
   );
 }
 
-function Toolbar({ editor, minimal, source, setSource, onImage, onReplaceImage }: { editor: Editor; minimal?: boolean; source: boolean; setSource: (b: boolean) => void; onImage: () => void; onReplaceImage: () => void }) {
+function Toolbar({ editor, minimal, source, setSource, onImage, onReplaceImage, full, setFull }: { editor: Editor; minimal?: boolean; source: boolean; setSource: (b: boolean) => void; onImage: () => void; onReplaceImage: () => void; full: boolean; setFull: (b: boolean) => void }) {
   const s = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
@@ -152,12 +181,15 @@ function Toolbar({ editor, minimal, source, setSource, onImage, onReplaceImage }
       bold: e.isActive("bold"),
       italic: e.isActive("italic"),
       underline: e.isActive("underline"),
+      strike: e.isActive("strike"),
       link: e.isActive("link"),
       bullet: e.isActive("bulletList"),
       ordered: e.isActive("orderedList"),
       quote: e.isActive("blockquote"),
       table: e.isActive("table"),
       image: e.isActive("image"),
+      imgSize: (e.getAttributes("image").size as string | null) ?? null,
+      imgAlign: (e.getAttributes("image").align as string | null) ?? null,
       undo: e.can().undo(),
       redo: e.can().redo(),
     }),
@@ -188,11 +220,13 @@ function Toolbar({ editor, minimal, source, setSource, onImage, onReplaceImage }
       <Btn on={s.bold} label="Bold (Ctrl+B)" onClick={() => c().toggleBold().run()}><Bold /></Btn>
       <Btn on={s.italic} label="Italic (Ctrl+I)" onClick={() => c().toggleItalic().run()}><Italic /></Btn>
       <Btn on={s.underline} label="Underline (Ctrl+U)" onClick={() => c().toggleUnderline().run()}><Underline /></Btn>
+      <Btn on={s.strike} label="Strikethrough" onClick={() => c().toggleStrike().run()}><Strikethrough /></Btn>
       <Btn on={s.link} label="Link" onClick={link}><Link2 /></Btn>
       <Sep />
       <Btn on={s.bullet} label="Bullet list" onClick={() => c().toggleBulletList().run()}><List /></Btn>
       <Btn on={s.ordered} label="Numbered list" onClick={() => c().toggleOrderedList().run()}><ListOrdered /></Btn>
       <Btn on={s.quote} label="Quote" onClick={() => c().toggleBlockquote().run()}><Quote /></Btn>
+      <Btn label="Clear formatting" onClick={() => c().unsetAllMarks().clearNodes().run()}><RemoveFormatting /></Btn>
       {!minimal ? (
         <>
           <Sep />
@@ -203,6 +237,17 @@ function Toolbar({ editor, minimal, source, setSource, onImage, onReplaceImage }
           {s.image ? (
             <span className="ml-1 flex flex-wrap items-center gap-1 rounded-lg bg-pine/10 px-1.5 py-1 text-xs">
               <span className="px-1 font-semibold text-pine">Photo:</span>
+              <span className="inline-flex overflow-hidden rounded-md border border-line bg-card" role="group" aria-label="Photo size">
+                {([["sm", "S", "Small (40% wide)"], ["md", "M", "Medium (60% wide)"], ["lg", "L", "Large (80% wide)"], [null, "Full", "Full width"]] as const).map(([v, l, t]) => (
+                  <button key={l} type="button" title={t} aria-label={t} aria-pressed={s.imgSize === v} onMouseDown={(e) => e.preventDefault()} onClick={() => c().updateAttributes("image", { size: v }).run()} className={cn("px-2 py-1 font-semibold", s.imgSize === v ? "bg-pine text-white" : "hover:bg-pine/10")}>{l}</button>
+                ))}
+              </span>
+              <span className="inline-flex overflow-hidden rounded-md border border-line bg-card" role="group" aria-label="Photo position">
+                {([["left", AlignLeft, "Left, text wraps around"], ["center", AlignCenter, "Centred"], ["right", AlignRight, "Right, text wraps around"]] as const).map(([v, Icon, t]) => {
+                  const on = s.imgAlign === v || (v === "center" && !s.imgAlign);
+                  return <button key={v} type="button" title={t} aria-label={t} aria-pressed={on} onMouseDown={(e) => e.preventDefault()} onClick={() => c().updateAttributes("image", { align: v === "center" ? null : v, ...(v !== "center" && !s.imgSize ? { size: "md" } : {}) }).run()} className={cn("grid place-items-center px-1.5 py-1 [&_svg]:size-3.5", on ? "bg-pine text-white" : "hover:bg-pine/10")}><Icon /></button>;
+                })}
+              </span>
               <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={onReplaceImage} className="inline-flex items-center gap-1 rounded-md border border-line bg-card px-2 py-1 font-semibold hover:border-pine"><ArrowLeftRight className="size-3" /> Replace</button>
               <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={async () => {
                 const alt = await askText({ title: "Describe this photo", body: "Google and screen readers use it, e.g. \"Trekkers crossing a suspension bridge near Namche Bazaar\".", label: "Description", initial: String(editor.getAttributes("image").alt ?? ""), required: false, confirm: "Save description" });
@@ -230,6 +275,7 @@ function Toolbar({ editor, minimal, source, setSource, onImage, onReplaceImage }
         <Btn label="Undo (Ctrl+Z)" disabled={!s.undo} onClick={() => c().undo().run()}><Undo2 /></Btn>
         <Btn label="Redo" disabled={!s.redo} onClick={() => c().redo().run()}><Redo2 /></Btn>
         <Btn on={source} label={source ? "Back to the editor" : "Edit HTML"} onClick={() => setSource(!source)}><Code2 /></Btn>
+        <Btn on={full} label={full ? "Exit full screen (Esc)" : "Full screen writing"} onClick={() => setFull(!full)}>{full ? <Minimize2 /> : <Maximize2 />}</Btn>
       </span>
     </div>
   );

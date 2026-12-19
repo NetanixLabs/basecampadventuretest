@@ -41,6 +41,9 @@ trap '[ "$SWITCHED" = 1 ] || rm -rf "$NEW"' EXIT
 git -C "$ROOT/repo" archive HEAD | tar -x -C "$NEW"
 cd "$NEW"
 npm ci --no-audit --no-fund
+# Content fixes run once before the build too, so the pages it pre-renders already
+# include them. If this version needs a database change first, they wait for step 3.
+npm run admin:fixes || echo "Content fixes will run after the database migrations."
 npm run build
 # Resized photos are kept in one folder shared by every release, so a deploy
 # doesn't make every photo be resized again (12,000+ sizes, minutes of CPU).
