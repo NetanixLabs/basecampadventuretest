@@ -103,7 +103,8 @@ export function RichText({ value, onChange, minimal }: { value: string; onChange
   const words = useEditorState({ editor, selector: (s) => (s.editor ? s.editor.getText().split(/\s+/).filter(Boolean).length : 0) }) ?? 0;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-card focus-within:border-pine">
+    // overflow-clip (not hidden) keeps the rounded corners and still lets the toolbar stick while scrolling.
+    <div className="overflow-clip rounded-2xl border border-line bg-card focus-within:border-pine">
       {editor ? <Toolbar editor={editor} minimal={minimal} source={source} setSource={setSource} onImage={() => setPicker("insert")} onReplaceImage={() => setPicker("replace")} /> : <div className="h-11 border-b border-line" />}
       {source ? (
         <textarea
@@ -174,7 +175,8 @@ function Toolbar({ editor, minimal, source, setSource, onImage, onReplaceImage }
     if (url) c().setYoutubeVideo({ src: url }).run();
   };
   return (
-    <div className="flex flex-wrap items-center gap-0.5 border-b border-line bg-pine/[0.03] px-2 py-1.5" role="toolbar" aria-label="Formatting">
+    // Stays visible just under the editor's top bar while a long text is scrolled (height measured by the editor).
+    <div className="sticky z-20 flex flex-wrap items-center gap-0.5 border-b border-line bg-[color-mix(in_oklab,var(--pine)_3%,var(--card))] px-2 py-1.5 shadow-[0_1px_0_var(--line)]" style={{ top: "var(--editor-sticky, 0px)" }} role="toolbar" aria-label="Formatting">
       {!minimal ? (
         <>
           <Btn on={s.h2} label="Heading" onClick={() => c().toggleHeading({ level: 2 }).run()}><Heading2 /></Btn>

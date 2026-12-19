@@ -36,6 +36,26 @@ export function EntryEditor({
   const [slugTouched, setSlugTouched] = useState(Boolean(id));
   const [section, setSection] = useState(0);
   const sectionRefs = useRef<(HTMLElement | null)[]>([]);
+  // The sticky top bar's real height (titles can wrap): text toolbars stick right below it.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const headRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const head = headRef.current;
+    const root = rootRef.current;
+    if (!head || !root) return;
+    const measure = () => {
+      const top = parseFloat(getComputedStyle(head).top) || 0;
+      root.style.setProperty("--editor-sticky", `${Math.round(top + head.offsetHeight)}px`);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(head);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
 
   const slugField = def.slugField ?? "slug";
   const titleField = def.titleField ?? "title";
@@ -127,12 +147,12 @@ export function EntryEditor({
     : status === "archived" ? <Badge>Archived</Badge> : <Badge>{unsaved ? "Draft · unsaved" : "Draft"}</Badge>;
 
   return (
-    <div className="pb-24 lg:pb-0">
+    <div ref={rootRef} className="pb-24 lg:pb-0">
       <div className="mb-2">
         <Link href={`/c/${def.key}`} className="text-sm font-semibold text-pine hover:underline">← {def.label}</Link>
       </div>
 
-      <div className="sticky top-[65px] z-30 -mx-4 mb-6 border-b border-line bg-card px-4 py-3 sm:-mx-6 sm:px-6 lg:top-0 lg:-mx-10 lg:bg-card/95 lg:px-10 lg:backdrop-blur">
+      <div ref={headRef} className="sticky top-[65px] z-30 -mx-4 mb-6 border-b border-line bg-card px-4 py-3 sm:-mx-6 sm:px-6 lg:top-0 lg:-mx-10 lg:bg-card/95 lg:px-10 lg:backdrop-blur">
         <div className="flex flex-wrap items-center gap-3">
           <div className="min-w-0 flex-1">
             <h1 className="font-display line-clamp-2 text-xl font-bold tracking-tight sm:text-2xl lg:truncate">{title}</h1>
