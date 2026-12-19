@@ -81,6 +81,7 @@ if [ "$ok" != 0 ]; then
 fi
 
 # Keep the last 5 releases for instant rollback.
-ls -1dt "$ROOT"/releases/*/ | tail -n +6 | xargs -r rm -rf
-find "$ROOT/releases" -mindepth 1 -maxdepth 1 -type d ! -exec test -e "{}/.next/BUILD_ID" \; -mmin +60 -exec rm -rf {} +
+# Tidying up never fails a deploy that is already live; it only warns.
+ls -1dt "$ROOT"/releases/*/ | tail -n +6 | xargs -r rm -rf || echo "Warning: some old release files could not be removed (check their owner)." >&2
+find "$ROOT/releases" -mindepth 1 -maxdepth 1 -type d ! -exec test -e "{}/.next/BUILD_ID" \; -mmin +60 -exec rm -rf {} + || echo "Warning: an unfinished release folder could not be removed." >&2
 echo "Live: $STAMP (previous: $(basename "${PREV:-none}")). Roll back with: bash $ROOT/repo/deploy/rollback.sh"
