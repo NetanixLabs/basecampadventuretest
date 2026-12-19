@@ -8,7 +8,7 @@ import { site } from "@/lib/site";
  * admin's SEO screen later.
  */
 export default function robots(): MetadataRoute.Robots {
-  const privatePaths = ["/api/", "/booking/", "/thank-you/"];
+  const privatePaths = ["/api/", "/booking/", "/thank-you/", "/preview/"];
   return {
     rules: [
       { userAgent: "*", allow: "/", disallow: privatePaths },

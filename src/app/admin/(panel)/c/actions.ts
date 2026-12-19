@@ -62,3 +62,14 @@ export async function revisionAction(revisionId: string) {
     return r.data as Record<string, unknown>;
   });
 }
+
+/** A private preview link showing exactly what is in the editor now (saved or not). Nothing goes live. */
+export async function previewAction(key: string, id: string | null, data: Record<string, unknown>): Promise<Result<{ url: string; hours: number }>> {
+  return run(async () => {
+    await assertUser("content");
+    const { createPreview } = await import("@/lib/server/preview");
+    const p = await createPreview(key, id, data);
+    const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://basecampadventure.com").replace(/\/$/, "");
+    return { url: `${site}/preview/${p.token}/`, hours: p.hours };
+  });
+}

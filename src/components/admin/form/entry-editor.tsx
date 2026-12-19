@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { ExternalLink, History, MoreHorizontal, Trash2, EyeOff, Check } from "lucide-react";
+import { ExternalLink, History, MoreHorizontal, Trash2, EyeOff, Check, Eye } from "lucide-react";
 import type { CollectionDef, Option, OptionSource } from "@/lib/admin/collections";
 import { Fields } from "@/components/admin/form/fields";
 import { Badge, Button } from "@/components/admin/ui";
-import { deleteAction, revisionAction, saveAction, unpublishAction } from "@/app/admin/(panel)/c/actions";
+import { deleteAction, previewAction, revisionAction, saveAction, unpublishAction } from "@/app/admin/(panel)/c/actions";
 import { cn } from "@/lib/utils";
 
 type Data = Record<string, unknown>;
@@ -70,6 +70,24 @@ export function EntryEditor({
     [data, def.key, id, router],
   );
 
+  // Trips, blog posts, pages and team profiles have their own page to preview.
+  const canPreview = Boolean(def.url) && ["trips", "posts", "pages", "team"].includes(def.key);
+  const preview = useCallback(() => {
+    // The tab is opened straight away (so the browser doesn't block it), then sent to the link.
+    const tab = window.open("about:blank", "_blank");
+    start(async () => {
+      const r = await previewAction(def.key, id, data);
+      if (!r.ok) {
+        tab?.close();
+        setMessage({ tone: "red", text: r.error });
+        return;
+      }
+      if (tab) tab.location.href = r.value.url;
+      else window.open(r.value.url, "_blank");
+      setMessage({ tone: "green", text: `Preview opened in a new tab. The link works for ${r.value.hours} hours and shows your changes exactly as they are now; nothing is live until you publish.` });
+    });
+  }, [data, def.key, id]);
+
   // Ctrl/Cmd+S saves; leaving with unsaved changes asks first.
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -129,6 +147,11 @@ export function EntryEditor({
             <Button variant="secondary" disabled={pending || (!unsaved && Boolean(id))} onClick={() => save(false)} title="Ctrl+S">
               {pending ? "Saving…" : status === "published" ? "Save" : "Save draft"}
             </Button>
+            {canPreview ? (
+              <Button variant="secondary" disabled={pending} onClick={preview} title="See the page with these changes before publishing">
+                <Eye className="size-4" aria-hidden /> Preview
+              </Button>
+            ) : null}
             {canPublish ? (
               <Button disabled={pending || (!unsaved && !liveBehind && status === "published")} onClick={() => save(true)}>
                 {status === "published" ? "Publish changes" : "Publish"}

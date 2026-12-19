@@ -115,7 +115,7 @@ function withExtras(trips: Trip[], extras: DayExtras): Trip[] {
   );
 }
 
-const data = cache(() => (ensureCompany(), {
+const base = cache(() => (ensureCompany(), {
   trips: withExtras(load<Trip[]>("trips", []), load<DayExtras>("itinerary-extras", {})),
   posts: load<Post[]>("posts", []),
   pages: load<Page[]>("pages", []),
@@ -140,6 +140,54 @@ const data = cache(() => (ensureCompany(), {
   travellerPhotos: load<Record<string, (Img & { traveller: string; date?: string | null })[]>>("traveller-photos", {}),
   offers: load<Offer[]>("offers", []),
 }));
+
+/* ---------------------------------------------------------------- preview */
+
+/**
+ * The admin's private preview (/preview/<token>/) shows one item's unpublished
+ * changes on the real page. The item is set for that single request only
+ * (React's per-request cache), so visitors never see it: every other page and
+ * request reads the published content as usual.
+ */
+type PreviewOverlay = { key: "trips" | "posts" | "pages" | "team"; slug: string; item: Record<string, unknown> };
+const previewSlot = cache((): { overlay: PreviewOverlay | null; merged: ReturnType<typeof base> | null } => ({ overlay: null, merged: null }));
+export function setPreviewOverlay(o: PreviewOverlay) {
+  const slot = previewSlot();
+  slot.overlay = o;
+  slot.merged = null;
+}
+export const previewOverlay = () => previewSlot().overlay;
+
+function replaceBySlug<T extends { slug: string }>(list: T[], item: T): T[] {
+  return list.some((x) => x.slug === item.slug) ? list.map((x) => (x.slug === item.slug ? item : x)) : [...list, item];
+}
+
+function data(): ReturnType<typeof base> {
+  const slot = previewSlot();
+  const b = base();
+  if (!slot.overlay) return b;
+  if (slot.merged) return slot.merged;
+  const { key, item } = slot.overlay;
+  const merged = { ...b };
+  if (key === "trips") {
+    // The packing list and traveller photos live in their own files once published.
+    const { equipment: _eq, travellerPhotos: tp, ...trip } = item as Record<string, unknown> & { travellerPhotos?: unknown };
+    void _eq;
+    merged.trips = replaceBySlug(b.trips, trip as unknown as Trip);
+    if (Array.isArray(tp)) {
+      merged.travellerPhotos = {
+        ...b.travellerPhotos,
+        [String(trip.slug)]: (tp as { photo?: Img | null; traveller?: string; date?: string | null }[])
+          .filter((x) => x.photo?.src)
+          .map((x) => ({ ...(x.photo as Img), alt: x.photo?.alt || `Photo from ${x.traveller ?? "a traveller"}`, traveller: x.traveller ?? "", date: x.date ?? null })),
+      };
+    }
+  } else if (key === "posts") merged.posts = replaceBySlug(b.posts, item as unknown as Post);
+  else if (key === "pages") merged.pages = replaceBySlug(b.pages, item as unknown as Page);
+  else if (key === "team") merged.team = replaceBySlug(b.team, item as unknown as TeamMember);
+  slot.merged = merged;
+  return merged;
+}
 
 export function toCard(t: Trip): TripCard {
   return {
@@ -433,7 +481,14 @@ export function getReviewSources(): ReviewSourcesData {
 }
 
 /** A trip's packing list (admin → Trips → Equipment). */
-export const getEquipment = (slug: string) => load<Record<string, EquipmentList>>("equipment", {})[slug] ?? null;
+export function getEquipment(slug: string): EquipmentList | null {
+  const o = previewOverlay();
+  if (o?.key === "trips" && o.slug === slug) {
+    const eq = (o.item as { equipment?: unknown }).equipment;
+    return Array.isArray(eq) && eq.length ? ({ items: eq } as EquipmentList) : null;
+  }
+  return load<Record<string, EquipmentList>>("equipment", {})[slug] ?? null;
+}
 
 /* -------------------------------------------------------------- redirects */
 
