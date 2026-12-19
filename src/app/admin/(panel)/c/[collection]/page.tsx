@@ -100,7 +100,7 @@ export default async function ListPage({ params, searchParams }: { params: Promi
               </td>
               <td className="whitespace-nowrap text-ink-soft">{day(r.updatedAt)}</td>
               <td className="whitespace-nowrap sm:text-right">
-                <span className="inline-flex flex-wrap items-center gap-1">
+                <span className="inline-flex flex-nowrap items-center gap-1 sm:justify-end">
                   {def.url && r.status === "published" ? (
                     <a href={`${site.url}${def.url.replace("{slug}", r.slug)}`} target="_blank" rel="noopener noreferrer" className="rounded-full px-2.5 py-1 text-xs font-semibold text-pine hover:bg-pine/8">View ↗</a>
                   ) : null}

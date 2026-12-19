@@ -71,8 +71,9 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   return (
     <div className="min-h-dvh">
       <AdminNav groups={groups} user={{ name: user.name, email: user.email, role: user.role }} signOut={signOut} />
-      <div className="lg:pl-64">
-        <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">{children}</main>
+      {/* Content uses the full width beside the menu (capped on very wide screens); it can never push the page sideways. */}
+      <div className="min-w-0 overflow-x-clip lg:pl-64">
+        <main className="mx-auto w-full min-w-0 max-w-[1680px] px-4 py-6 sm:px-6 lg:px-10 lg:py-10">{children}</main>
       </div>
     </div>
   );

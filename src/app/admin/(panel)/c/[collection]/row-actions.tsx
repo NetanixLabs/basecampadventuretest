@@ -18,7 +18,7 @@ export function RowActions({ collection, id, title, status, singular }: { collec
     });
   const btn = "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold disabled:opacity-40";
   return (
-    <span className="inline-flex flex-wrap items-center gap-1">
+    <span className="inline-flex flex-nowrap items-center gap-1">
       {status === "published" ? (
         <button type="button" disabled={pending} className={`${btn} text-ink-soft hover:bg-pine/8 hover:text-pine`} title={`Hide this ${singular} from the website`}
           onClick={() => run(() => unpublishAction(collection, id), `Hide "${title}" from the website?\n\nIt stays here as a draft and you can show it again any time. Its page will show "not found" while hidden; if people find it on Google, add a redirect to a similar page.`)}>
