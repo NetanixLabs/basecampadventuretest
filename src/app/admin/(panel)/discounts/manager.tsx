@@ -1,5 +1,6 @@
 "use client";
 
+import { ask as askDialog } from "@/components/dialog";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Badge, Card, Empty, inputClass, Label, money } from "@/components/admin/ui";
@@ -65,7 +66,7 @@ export function DiscountManager({ codes, trips, destinations, activities }: { co
               <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={v.active} onChange={(e) => set("active", e.target.checked)} className="size-4 accent-[var(--pine)]" /> Switched on</label>
               <div className="flex gap-2">
                 <button type="submit" disabled={pending} className="flex-1 rounded-full bg-pine px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{pending ? "Saving…" : "Save code"}</button>
-                {edit?.id ? <button type="button" disabled={pending} onClick={() => start(async () => { if (!confirm("Delete this code?")) return; const r = await deleteDiscount(edit.id!); if (r.ok) { setEdit(null); router.refresh(); } else setMsg(r.error); })} className="rounded-full border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-700">Delete</button> : null}
+                {edit?.id ? <button type="button" disabled={pending} onClick={() => start(async () => { if (!(await askDialog({ title: "Delete this discount code?", body: "Bookings that already used it keep their discount.", confirm: "Delete", danger: true }))) return; const r = await deleteDiscount(edit.id!); if (r.ok) { setEdit(null); router.refresh(); } else setMsg(r.error); })} className="rounded-full border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-700">Delete</button> : null}
                 {edit ? <button type="button" onClick={() => setEdit(null)} className="rounded-full border border-line px-4 py-2.5 text-sm font-semibold">New</button> : null}
               </div>
               {msg ? <p role="status" className="text-sm">{msg}</p> : null}

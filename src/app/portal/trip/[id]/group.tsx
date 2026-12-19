@@ -1,5 +1,6 @@
 "use client";
 
+import { ask as askDialog } from "@/components/dialog";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { Bell, BellOff, Smartphone, UserPlus } from "lucide-react";
@@ -26,7 +27,7 @@ export function Group({ bookingId, lead, members, pax, canEdit }: { bookingId: s
           <li key={m.id} className="flex items-center gap-3 px-4 py-3">
             <span className="grid size-9 shrink-0 place-items-center rounded-full bg-glacier-soft text-sm font-bold text-pine">{m.name.charAt(0).toUpperCase()}</span>
             <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{m.name}{m.you ? " (you)" : ""}</span><span className="block truncate text-xs text-muted">{canEdit ? `${m.email} · ` : ""}{m.joined ? "Has signed in" : "Invitation sent"}</span></span>
-            {canEdit ? <button type="button" disabled={pending} onClick={() => { if (confirm(`Remove ${m.name} from this trip page?`)) start(async () => { const r = await removeFromGroup(bookingId, m.id); setMsg(r.message); router.refresh(); }); }} className="rounded-full px-2 py-1 text-xs font-semibold text-muted hover:text-red-600">Remove</button> : null}
+            {canEdit ? <button type="button" disabled={pending} onClick={async () => { if (await askDialog({ title: `Remove ${m.name} from this trip page?`, body: "They can no longer open it. You can invite them again later.", confirm: "Remove", danger: true })) start(async () => { const r = await removeFromGroup(bookingId, m.id); setMsg(r.message); router.refresh(); }); }} className="rounded-full px-2 py-1 text-xs font-semibold text-muted hover:text-red-600">Remove</button> : null}
           </li>
         ))}
       </ul>

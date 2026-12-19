@@ -1,5 +1,6 @@
 "use client";
 
+import { ask as askDialog } from "@/components/dialog";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { Badge, Card, inputClass, Label } from "@/components/admin/ui";
@@ -19,7 +20,7 @@ export function PortalCard({ bookingId, enabled, eligible, account, files, detai
   const [msg, setMsg] = useState("");
   const [pending, start] = useTransition();
   const run = (fn: () => Promise<{ ok: boolean; message: string }>, ask?: string) => start(async () => {
-    if (ask && !confirm(ask)) return;
+    if (ask && !(await askDialog(ask))) return;
     const r = await fn();
     setMsg(r.message);
     router.refresh();

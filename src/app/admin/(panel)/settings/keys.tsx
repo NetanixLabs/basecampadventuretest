@@ -1,5 +1,6 @@
 "use client";
 
+import { ask as askDialog } from "@/components/dialog";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Badge, Card, inputClass, Label } from "@/components/admin/ui";
@@ -89,7 +90,7 @@ export function KeysForm({ status }: { status: Status }) {
                         />
                       )}
                       {s.fromAdmin ? (
-                        <button type="button" title="Remove and use the server's setting" disabled={pending} onClick={() => start(async () => { if (!confirm(`Remove ${f.l}?`)) return; const r = await saveKeys({ [f.k]: null }); setMsg(r.message); router.refresh(); })} className="shrink-0 rounded-full border border-line px-3 text-xs font-semibold hover:border-red-300 hover:text-red-700">Remove</button>
+                        <button type="button" title="Remove and use the server's setting" disabled={pending} onClick={() => start(async () => { if (!(await askDialog({ title: `Remove ${f.l}?`, body: "The server's own setting is used instead, if it has one.", confirm: "Remove", danger: true }))) return; const r = await saveKeys({ [f.k]: null }); setMsg(r.message); router.refresh(); })} className="shrink-0 rounded-full border border-line px-3 text-xs font-semibold hover:border-red-300 hover:text-red-700">Remove</button>
                       ) : null}
                     </div>
                   </div>

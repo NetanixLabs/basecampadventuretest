@@ -1,5 +1,6 @@
 "use client";
 
+import { ask as askDialog } from "@/components/dialog";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Badge, Card, inputClass, Label, Table, when } from "@/components/admin/ui";
@@ -22,7 +23,7 @@ export function UserManager({ me, users }: { me: { id: string; role: Role }; use
   const [editing, setEditing] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const run = (fn: () => Promise<{ ok: boolean; message?: string; error?: string }>, ask?: string) => start(async () => {
-    if (ask && !confirm(ask)) return;
+    if (ask && !(await askDialog(ask))) return;
     const r = await fn();
     setMsg(r.ok ? r.message ?? "Done." : r.error ?? "Failed.");
     router.refresh();

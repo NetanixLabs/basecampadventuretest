@@ -1,5 +1,6 @@
 "use client";
 
+import { ask as askDialog } from "@/components/dialog";
 import { useState, useTransition } from "react";
 import { Check, UserPlus } from "lucide-react";
 import { Card, inputClass } from "@/components/admin/ui";
@@ -39,7 +40,7 @@ export function Readiness({ bookingId, docs, people, pax, lang, source, canInvit
               <li key={p.email} className="px-3 py-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="min-w-0 truncate font-semibold">{p.name}{p.lead ? <span className="ml-1 text-xs font-normal text-muted">lead</span> : null}</span>
-                  {!p.lead && p.id ? <button type="button" disabled={pending} onClick={() => { if (confirm(`Remove ${p.name}'s access?`)) run(() => officeRemoveMember(bookingId, p.id!)); }} className="shrink-0 text-xs font-semibold text-muted hover:text-red-600">Remove</button> : null}
+                  {!p.lead && p.id ? <button type="button" disabled={pending} onClick={async () => { if (await askDialog({ title: `Remove ${p.name}'s access?`, body: "They can no longer open this trip page. You can invite them again later.", confirm: "Remove", danger: true })) run(() => officeRemoveMember(bookingId, p.id!)); }} className="shrink-0 text-xs font-semibold text-muted hover:text-red-600">Remove</button> : null}
                 </div>
                 <p className="truncate text-xs text-muted">{p.email} · {p.joined ? "signed in" : "invited"}</p>
                 {p.info?.length ? (

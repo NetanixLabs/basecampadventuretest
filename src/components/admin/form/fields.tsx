@@ -1,5 +1,6 @@
 "use client";
 
+import { ask as askDialog } from "@/components/dialog";
 import { useId, useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, ChevronDown, Copy, GripVertical, Plus, Trash2, X } from "lucide-react";
 import type { Field, Option, OptionSource } from "@/lib/admin/collections";
@@ -304,7 +305,7 @@ function Repeater({ field, value, onChange, ctx }: { field: Extract<Field, { typ
             <IconBtn label="Move up" disabled={i === 0} onClick={() => move(i, i - 1)}><ArrowUp className="size-4" /></IconBtn>
             <IconBtn label="Move down" disabled={i === value.length - 1} onClick={() => move(i, i + 1)}><ArrowDown className="size-4" /></IconBtn>
             <IconBtn label={`Duplicate ${field.itemLabel}`} onClick={() => { const next = [...value]; next.splice(i + 1, 0, structuredClone(row)); onChange(next); }}><Copy className="size-4" /></IconBtn>
-            <IconBtn label={`Remove ${field.itemLabel}`} onClick={() => { if (confirm(`Remove this ${field.itemLabel}?`)) onChange(value.filter((_, j) => j !== i)); }}><Trash2 className="size-4" /></IconBtn>
+            <IconBtn label={`Remove ${field.itemLabel}`} onClick={async () => { if (await askDialog({ title: `Remove this ${field.itemLabel}?`, body: "It disappears when you save. Until then you can still leave without saving.", confirm: "Remove", danger: true })) onChange(value.filter((_, j) => j !== i)); }}><Trash2 className="size-4" /></IconBtn>
           </div>
           {open.has(i) ? (
             <div className="border-t border-line p-4 sm:p-5">

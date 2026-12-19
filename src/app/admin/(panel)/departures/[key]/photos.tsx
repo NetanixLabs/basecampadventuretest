@@ -1,5 +1,6 @@
 "use client";
 
+import { ask as askDialog } from "@/components/dialog";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Card } from "@/components/admin/ui";
@@ -33,7 +34,7 @@ export function DeparturePhotos({ depKey, photos }: { depKey: string; photos: st
             <li key={id} className="group relative">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`/api/trip-photos/?id=${id}`} alt="" className="aspect-square w-full rounded-lg object-cover" loading="lazy" />
-              <button onClick={async () => { if (!confirm("Delete this photo?")) return; await fetch(`/api/trip-photos/?id=${id}`, { method: "DELETE" }); router.refresh(); }} className="absolute top-1 right-1 rounded-full bg-white/90 px-2 text-xs font-semibold text-red-700 opacity-0 group-hover:opacity-100 focus:opacity-100">Delete</button>
+              <button onClick={async () => { if (!(await askDialog({ title: "Delete this photo?", body: "Travellers on this departure no longer see it.", confirm: "Delete", danger: true }))) return; await fetch(`/api/trip-photos/?id=${id}`, { method: "DELETE" }); router.refresh(); }} className="absolute top-1 right-1 rounded-full bg-white/90 px-2 text-xs font-semibold text-red-700 opacity-0 group-hover:opacity-100 focus:opacity-100">Delete</button>
             </li>
           ))}
         </ul>

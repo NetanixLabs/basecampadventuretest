@@ -1,5 +1,6 @@
 "use client";
 
+import { ask as askDialog } from "@/components/dialog";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Card, Empty, inputClass, Label, Table, when } from "@/components/admin/ui";
@@ -25,7 +26,7 @@ export function RedirectManager({ rows }: { rows: { id: string; from: string; to
           {rows.map((r) => (
             <tr key={r.id}>
               <td className="font-mono text-xs">{r.from}</td><td className="font-mono text-xs">{r.to}</td><td className="text-ink-soft">{r.note ?? "—"}</td><td className="whitespace-nowrap text-ink-soft">{when(r.createdAt)}</td>
-              <td className="text-right"><button type="button" disabled={pending} onClick={() => start(async () => { if (!confirm(`Remove the redirect from ${r.from}?`)) return; await deleteRedirect(r.id); router.refresh(); })} className="text-xs font-semibold text-red-700 hover:underline">Remove</button></td>
+              <td className="text-right"><button type="button" disabled={pending} onClick={() => start(async () => { if (!(await askDialog({ title: `Remove the redirect from ${r.from}?`, body: "Visitors and Google using the old address will get a 'not found' page.", confirm: "Remove", danger: true }))) return; await deleteRedirect(r.id); router.refresh(); })} className="text-xs font-semibold text-red-700 hover:underline">Remove</button></td>
             </tr>
           ))}
         </Table>

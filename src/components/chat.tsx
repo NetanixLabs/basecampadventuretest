@@ -1,5 +1,6 @@
 "use client";
 
+import { ask as askDialog, askText } from "@/components/dialog";
 import { ArrowLeft, BookmarkPlus, Check, CheckCheck, ChevronRight, FileText, Loader2, Lock, MessageCircle, MessageSquareText, Paperclip, SendHorizontal, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ChatMessage } from "@/lib/server/messages";
@@ -228,7 +229,7 @@ function ReplyPicker({ r, text, use }: { r: Replies; text: string; use: (body: s
   return (
     <div className="mb-2 flex flex-wrap items-center gap-2">
       <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 text-xs font-semibold hover:border-pine hover:text-pine"><MessageSquareText className="size-3.5" aria-hidden />Saved replies</button>
-      {text.trim().length > 10 ? <button type="button" onClick={async () => { const title = prompt("Name for this saved reply (e.g. Clearer passport copy)"); if (!title) return; const res = await r.save(title, text.replaceAll(first, "{name}")); setMsg(res.message); if (res.replies) setList(res.replies); }} className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-semibold text-muted hover:text-pine"><BookmarkPlus className="size-3.5" aria-hidden />Save as reply</button> : null}
+      {text.trim().length > 10 ? <button type="button" onClick={async () => { const title = await askText({ title: "Save as a reply", body: "Everyone in the team can then use it. The traveller's name becomes {name}.", label: "Name of the reply", placeholder: "e.g. Clearer passport copy", confirm: "Save reply" }); if (!title) return; const res = await r.save(title, text.replaceAll(first, "{name}")); setMsg(res.message); if (res.replies) setList(res.replies); }} className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-semibold text-muted hover:text-pine"><BookmarkPlus className="size-3.5" aria-hidden />Save as reply</button> : null}
       {msg ? <span role="status" className="text-xs text-pine">{msg}</span> : null}
       {open ? (
         <div className="order-first basis-full overflow-hidden rounded-2xl border border-line bg-card shadow-sm">
@@ -240,7 +241,7 @@ function ReplyPicker({ r, text, use }: { r: Replies; text: string; use: (body: s
                   <span className="block text-sm font-semibold">{x.title}</span>
                   <span className="line-clamp-2 text-xs text-muted">{x.body.replaceAll("{name}", first)}</span>
                 </button>
-                <button type="button" aria-label={`Delete ${x.title}`} onClick={async () => { if (!confirm(`Delete the saved reply "${x.title}" for everyone?`)) return; const res = await r.remove(x.id); if (res.replies) setList(res.replies); }} className="rounded-full p-1 text-muted opacity-60 hover:text-red-600 group-hover:opacity-100"><Trash2 className="size-3.5" /></button>
+                <button type="button" aria-label={`Delete ${x.title}`} onClick={async () => { if (!(await askDialog({ title: `Delete the saved reply "${x.title}"?`, body: "It is removed for everyone in the team.", confirm: "Delete", danger: true }))) return; const res = await r.remove(x.id); if (res.replies) setList(res.replies); }} className="rounded-full p-1 text-muted opacity-60 hover:text-red-600 group-hover:opacity-100"><Trash2 className="size-3.5" /></button>
               </li>
             ))}
             {!shown.length ? <li className="px-3 py-4 text-center text-xs text-muted">No saved replies{q ? " match" : " yet"}. Write a message and press “Save as reply”.</li> : null}

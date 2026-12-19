@@ -1,5 +1,6 @@
 "use client";
 
+import { ask as askDialog } from "@/components/dialog";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { Check, Upload } from "lucide-react";
@@ -72,7 +73,7 @@ export function Documents({ bookingId, files, checklist = [] }: { bookingId: str
   }
 
   async function remove(id: string) {
-    if (!confirm("Delete this file?")) return;
+    if (!(await askDialog({ title: "Delete this file?", body: "You can upload it again any time.", confirm: "Delete", danger: true }))) return;
     const r = await fetch(`/api/file/${id}/`, { method: "DELETE" });
     if (r.ok) router.refresh();
   }

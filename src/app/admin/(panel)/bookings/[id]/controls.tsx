@@ -1,5 +1,6 @@
 "use client";
 
+import { ask as askDialog } from "@/components/dialog";
 import { useState, useTransition } from "react";
 import { Card, inputClass } from "@/components/admin/ui";
 import { emailTraveller, recordPayment, setPaymentLink, updateBooking } from "../../sales-actions";
@@ -19,7 +20,7 @@ export function BookingControls({ id, status: s0, notes: n0, paymentUrl: u0, bal
   const [msg, setMsg] = useState("");
   const [pending, start] = useTransition();
   const run = (fn: () => Promise<{ ok: boolean; message?: string; error?: string }>, ask?: string) => start(async () => {
-    if (ask && !confirm(ask)) return;
+    if (ask && !(await askDialog(ask))) return;
     const r = await fn();
     setMsg(r.ok ? r.message ?? "Done." : r.error ?? "Failed.");
   });

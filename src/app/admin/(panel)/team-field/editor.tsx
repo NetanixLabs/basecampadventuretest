@@ -1,5 +1,6 @@
 "use client";
 
+import { ask as askDialog } from "@/components/dialog";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Card, inputClass, Label } from "@/components/admin/ui";
@@ -27,7 +28,7 @@ export function GuideEditor({ id, initial }: { id: string | null; initial: V | n
         <div className="flex flex-wrap gap-2">
           <button disabled={pending} className="rounded-full bg-pine px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{id ? "Save" : "Add to team"}</button>
           {id ? <button type="button" onClick={() => router.push("/team-field")} className="rounded-full border border-line px-4 py-2.5 text-sm font-semibold">Cancel</button> : null}
-          {id ? <button type="button" disabled={pending} onClick={() => start(async () => { if (!confirm("Remove this person? Their past assignments are removed too. To keep history, untick Active instead.")) return; const r = await deleteGuide(id); setMsg(r.message); router.push("/team-field"); router.refresh(); })} className="rounded-full px-3 py-2.5 text-sm font-semibold text-muted hover:text-red-600">Remove</button> : null}
+          {id ? <button type="button" disabled={pending} onClick={() => start(async () => { if (!(await askDialog({ title: "Remove this person?", body: "Their past assignments are removed too. To keep the history, untick Active instead.", confirm: "Remove", danger: true }))) return; const r = await deleteGuide(id); setMsg(r.message); router.push("/team-field"); router.refresh(); })} className="rounded-full px-3 py-2.5 text-sm font-semibold text-muted hover:text-red-600">Remove</button> : null}
         </div>
         {msg ? <p role="status" className="text-sm">{msg}</p> : null}
       </form>

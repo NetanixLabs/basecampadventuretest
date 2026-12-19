@@ -1,5 +1,6 @@
 "use client";
 
+import { ask as askDialog } from "@/components/dialog";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
@@ -167,7 +168,7 @@ export function EntryEditor({
                     <MenuItem icon={<History className="size-4" />} onClick={() => { setHistory(true); setMenu(false); }}>Version history</MenuItem>
                     {canPublish && status === "published" ? (
                       <MenuItem icon={<EyeOff className="size-4" />} onClick={() => start(async () => {
-                        if (!confirm(`Hide this ${def.singular} from the website? It stays here as a draft and you can show it again any time.`)) return;
+                        if (!(await askDialog({ title: `Hide this ${def.singular} from the website?`, body: "It stays here as a draft and you can show it again any time.", confirm: "Hide" }))) return;
                         const r = await unpublishAction(def.key, id);
                         if (r.ok) { setStatus("draft"); setMessage({ tone: "green", text: "Hidden from the website. Press Publish to show it again." }); router.refresh(); } else setMessage({ tone: "red", text: r.error });
                         setMenu(false);
@@ -175,7 +176,7 @@ export function EntryEditor({
                     ) : null}
                     {canPublish ? (
                       <MenuItem danger icon={<Trash2 className="size-4" />} onClick={() => start(async () => {
-                        if (!confirm(`Delete "${title}" for good? This can't be undone.${status === "published" ? " It will disappear from the website. To keep it but take it off the site, use Hide instead." : ""}`)) return;
+                        if (!(await askDialog({ title: `Delete "${title}" for good?`, body: `This can't be undone.${status === "published" ? " It will disappear from the website. To keep it but take it off the site, use Hide instead." : ""}`, confirm: "Delete for good", danger: true }))) return;
                         const r = await deleteAction(def.key, id);
                         if (r.ok) router.push(`/c/${def.key}`); else setMessage({ tone: "red", text: r.error });
                       })}>Delete for good</MenuItem>

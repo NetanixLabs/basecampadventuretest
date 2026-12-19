@@ -1,5 +1,6 @@
 "use client";
 
+import { ask as askDialog } from "@/components/dialog";
 import { useEffect, useState, useTransition } from "react";
 import { ImagePlus, X } from "lucide-react";
 import { Card, inputClass, Label } from "@/components/admin/ui";
@@ -34,7 +35,7 @@ export function Composer({ trips, codes }: { trips: { value: string; label: stri
     return () => clearTimeout(t);
   }, [v]);
   const send = (test: boolean) => start(async () => {
-    if (!test && !confirm("Send this newsletter to every subscriber now? This can't be undone.")) return;
+    if (!test && !(await askDialog({ title: "Send this newsletter to every subscriber now?", body: "It goes out straight away and can't be undone. Send yourself a test first if you haven't yet.", confirm: "Send to everyone" }))) return;
     const r = await sendCampaign(v, test);
     setMsg(r.ok ? r.message : r.error);
   });

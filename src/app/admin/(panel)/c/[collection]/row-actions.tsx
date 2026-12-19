@@ -1,5 +1,6 @@
 "use client";
 
+import { ask as askDialog, tell } from "@/components/dialog";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { Eye, EyeOff, Trash2 } from "lucide-react";
@@ -11,9 +12,9 @@ export function RowActions({ collection, id, title, status, singular }: { collec
   const [pending, start] = useTransition();
   const run = (fn: () => Promise<{ ok: boolean; error?: string }>, ask: string) =>
     start(async () => {
-      if (!confirm(ask)) return;
+      if (!(await askDialog(ask))) return;
       const r = await fn();
-      if (!r.ok) alert(r.error);
+      if (!r.ok) await tell({ title: "That didn't work", body: r.error, tone: "error" });
       router.refresh();
     });
   const btn = "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold disabled:opacity-40";

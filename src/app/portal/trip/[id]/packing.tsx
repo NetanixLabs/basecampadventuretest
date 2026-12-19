@@ -1,5 +1,6 @@
 "use client";
 
+import { ask as askDialog } from "@/components/dialog";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Backpack, Check, Eye, EyeOff, Plus, RotateCcw, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -67,7 +68,7 @@ export function Packing({ bookingId, items, initialPacked, initialExtra, group }
         </div>
         <div className="flex gap-2">
           <button type="button" onClick={() => setHide((h) => !h)} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1.5 text-xs font-semibold hover:border-pine hover:text-pine">{hide ? <Eye className="size-3.5" aria-hidden /> : <EyeOff className="size-3.5" aria-hidden />}{hide ? "Show packed" : "Hide packed"}</button>
-          <button type="button" disabled={!done} onClick={() => { if (confirm("Untick everything?")) { setPacked(new Set()); setExtra((x) => x.map((e) => ({ ...e, packed: false }))); } }} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1.5 text-xs font-semibold hover:border-pine hover:text-pine disabled:opacity-40"><RotateCcw className="size-3.5" aria-hidden />Reset</button>
+          <button type="button" disabled={!done} onClick={async () => { if (await askDialog({ title: "Untick everything?", body: "Your packing list starts again from zero.", confirm: "Untick all" })) { setPacked(new Set()); setExtra((x) => x.map((e) => ({ ...e, packed: false }))); } }} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1.5 text-xs font-semibold hover:border-pine hover:text-pine disabled:opacity-40"><RotateCcw className="size-3.5" aria-hidden />Reset</button>
         </div>
       </div>
 

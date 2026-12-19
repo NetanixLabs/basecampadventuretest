@@ -1,5 +1,6 @@
 "use client";
 
+import { ask as askDialog } from "@/components/dialog";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { Card, inputClass, Label } from "@/components/admin/ui";
@@ -26,7 +27,7 @@ function ImageSlot({ kind, label, has, hint }: { kind: "signature" | "stamp"; la
     router.refresh();
   }
   async function remove() {
-    if (!confirm(`Remove the ${kind}?`)) return;
+    if (!(await askDialog({ title: `Remove the ${kind}?`, body: "New receipts are made without it until you upload another one.", confirm: "Remove", danger: true }))) return;
     await fetch(`/api/receipt-brand/?kind=${kind}`, { method: "DELETE" });
     router.refresh();
   }

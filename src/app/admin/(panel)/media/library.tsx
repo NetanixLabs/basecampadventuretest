@@ -1,5 +1,6 @@
 "use client";
 
+import { ask as askDialog } from "@/components/dialog";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Copy, Search, Trash2, Upload, X } from "lucide-react";
 import { uploadFile } from "@/components/admin/form/media-field";
@@ -117,7 +118,7 @@ function Details({ item, siteUrl, onClose, onChanged }: { item: Item; siteUrl: s
         <div className="mt-3 flex gap-2">
           <button type="button" onClick={async () => { const r = await updateMediaAction(item.id, alt); setMsg(r.ok ? "Saved." : r.error); }} className="rounded-full bg-pine px-5 py-2 text-sm font-semibold text-white">Save</button>
           <button type="button" onClick={async () => {
-            if (!confirm("Delete this file for good?")) return;
+            if (!(await askDialog({ title: "Delete this file for good?", body: "It can't be undone. If a page still uses it, you'll be told where first.", confirm: "Delete", danger: true }))) return;
             const r = await deleteMediaAction(item.id);
             if (r.ok) onChanged(); else { setMsg(r.error); setUsedBy(r.usedBy ?? []); }
           }} className="inline-flex items-center gap-1.5 rounded-full border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"><Trash2 className="size-4" /> Delete</button>

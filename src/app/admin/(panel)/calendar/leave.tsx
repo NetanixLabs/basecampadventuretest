@@ -1,5 +1,6 @@
 "use client";
 
+import { ask as askDialog } from "@/components/dialog";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { inputClass, Label } from "@/components/admin/ui";
@@ -32,7 +33,7 @@ export function LeaveList({ items }: { items: { id: string; name: string; from: 
       {items.map((l) => (
         <li key={l.id} className="flex items-center justify-between gap-3 py-2">
           <span className="min-w-0"><strong>{l.name}</strong> · {d(l.from)}{l.to !== l.from ? ` to ${d(l.to)}` : ""}{l.note ? <span className="block truncate text-xs text-muted">{l.note}</span> : null}</span>
-          <button type="button" disabled={pending} onClick={() => { if (confirm(`Remove ${l.name}'s days off?`)) start(async () => { await removeLeave(l.id); router.refresh(); }); }} className="shrink-0 text-xs font-semibold text-muted hover:text-red-600">Remove</button>
+          <button type="button" disabled={pending} onClick={async () => { if (await askDialog({ title: `Remove ${l.name}'s days off?`, confirm: "Remove", danger: true })) start(async () => { await removeLeave(l.id); router.refresh(); }); }} className="shrink-0 text-xs font-semibold text-muted hover:text-red-600">Remove</button>
         </li>
       ))}
     </ul>

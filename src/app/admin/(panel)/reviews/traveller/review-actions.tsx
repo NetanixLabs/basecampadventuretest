@@ -1,5 +1,6 @@
 "use client";
 
+import { ask as askDialog } from "@/components/dialog";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { decideReview } from "./actions";
@@ -9,7 +10,7 @@ export function ReviewActions({ id, status }: { id: string; status: string }) {
   const [msg, setMsg] = useState("");
   const [pending, start] = useTransition();
   const run = (d: "approve" | "reject" | "delete", ask?: string) => start(async () => {
-    if (ask && !confirm(ask)) return;
+    if (ask && !(await askDialog(ask))) return;
     const r = await decideReview(id, d);
     setMsg(r.message);
     router.refresh();

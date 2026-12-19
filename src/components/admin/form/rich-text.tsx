@@ -1,5 +1,6 @@
 "use client";
 
+import { askText } from "@/components/dialog";
 import { useEffect, useRef, useState } from "react";
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import { Mark, mergeAttributes } from "@tiptap/core";
@@ -113,15 +114,15 @@ function Toolbar({ editor, minimal, source, setSource, onImage }: { editor: Edit
     }),
   });
   const c = () => editor.chain().focus();
-  const link = () => {
+  const link = async () => {
     const prev = editor.getAttributes("link").href as string | undefined;
-    const url = prompt("Link address (e.g. /trip/everest-base-camp-trek/ or https://…). Leave empty to remove.", prev ?? "");
+    const url = await askText({ title: prev ? "Change the link" : "Add a link", body: "A page on this site (e.g. /trip/everest-base-camp-trek/) or a full address (https://…). Leave empty to remove the link.", label: "Link address", placeholder: "/trip/everest-base-camp-trek/", initial: prev ?? "", required: false, confirm: prev ? "Update link" : "Add link" });
     if (url === null) return;
     if (!url) c().extendMarkRange("link").unsetLink().run();
     else c().extendMarkRange("link").setLink({ href: url.trim() }).run();
   };
-  const youtube = () => {
-    const url = prompt("YouTube link");
+  const youtube = async () => {
+    const url = await askText({ title: "Add a YouTube video", label: "YouTube link", placeholder: "https://www.youtube.com/watch?v=…", confirm: "Add video" });
     if (url) c().setYoutubeVideo({ src: url }).run();
   };
   return (
