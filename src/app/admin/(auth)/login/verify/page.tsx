@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getAuth } from "@/lib/admin/session";
 import { AuthShell } from "../../shell";
-import { VerifyForm } from "../../forms";
+import { BackToSignIn, VerifyForm } from "../../forms";
 
 export const metadata = { title: "Two-step sign-in" };
 
@@ -13,6 +13,7 @@ export default async function VerifyPage() {
   return (
     <AuthShell title="Two-step sign-in" subtitle={`Signed in as ${auth.user.email}.`}>
       <VerifyForm />
+      <BackToSignIn />
     </AuthShell>
   );
 }

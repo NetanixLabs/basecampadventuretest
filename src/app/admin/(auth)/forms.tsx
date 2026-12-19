@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import { Alert, inputClass, Label } from "@/components/admin/ui";
 import { Submit } from "@/components/admin/submit";
-import { beginTotpSetup, confirmTotpSetup, requestReset, resetPassword, signIn, verifyTwoFactor, type FormState } from "./actions";
+import { beginTotpSetup, confirmTotpSetup, requestReset, resetPassword, signIn, signOut, verifyTwoFactor, type FormState } from "./actions";
 
 export function LoginForm({ notice }: { notice?: string }) {
   const [state, action] = useActionState<FormState, FormData>(signIn, null);
@@ -88,9 +88,9 @@ export function SetupForm({ alreadyOn }: { alreadyOn?: boolean }) {
       <div className="flex flex-col items-center gap-3 rounded-2xl border border-line bg-white p-5">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={enrol.qr} alt="QR code for your authenticator app" width={200} height={200} />
-        <details className="w-full text-center text-xs text-muted">
+        <details className="w-full text-center text-xs text-[#4a5357]">
           <summary className="cursor-pointer font-semibold">Can't scan? Enter this key</summary>
-          <code className="mt-2 block font-mono text-sm break-all text-ink select-all">{enrol.secret.match(/.{1,4}/g)?.join(" ")}</code>
+          <code className="mt-2 block font-mono text-sm break-all text-[#242a2c] select-all">{enrol.secret.match(/.{1,4}/g)?.join(" ")}</code>
         </details>
       </div>
       <form action={action} className="space-y-4">
@@ -128,7 +128,7 @@ function BackupCodes({ codes }: { codes: string[] }) {
 
 export function ForgotForm() {
   const [state, action] = useActionState<FormState, FormData>(requestReset, null);
-  if (state?.ok) return <Alert tone="green">{state.ok}</Alert>;
+  if (state?.ok) return <div className="space-y-5"><Alert tone="green">{state.ok}</Alert><Link href="/login" className="block text-center text-sm font-semibold text-pine hover:underline">← Back to sign in</Link></div>;
   return (
     <form action={action} className="space-y-5">
       {state?.error ? <Alert tone="red">{state.error}</Alert> : null}
@@ -137,7 +137,7 @@ export function ForgotForm() {
         <input id="email" name="email" type="email" autoComplete="username" required autoFocus className={inputClass} />
       </div>
       <Submit className="w-full" pending="Sending…">Email me a reset link</Submit>
-      <Link href="/login" className="block text-center text-sm font-semibold text-pine hover:underline">Back to sign in</Link>
+      <Link href="/login" className="block text-center text-sm font-semibold text-pine hover:underline">← Back to sign in</Link>
     </form>
   );
 }
@@ -157,6 +157,16 @@ export function ResetForm({ token }: { token: string }) {
         <PasswordInput id="confirm" name="confirm" autoComplete="new-password" minLength={12} />
       </div>
       <Submit className="w-full" pending="Saving…">Save password and sign in</Submit>
+      <Link href="/login" className="block text-center text-sm font-semibold text-pine hover:underline">← Back to sign in</Link>
+    </form>
+  );
+}
+
+/** Leaves a half-finished sign-in (wrong account, no phone at hand) and returns to the sign-in page. */
+export function BackToSignIn({ label = "← Not you? Back to sign in" }: { label?: string }) {
+  return (
+    <form action={signOut} className="mt-6 border-t border-line pt-5 text-center">
+      <button type="submit" className="text-sm font-semibold text-pine hover:underline">{label}</button>
     </form>
   );
 }

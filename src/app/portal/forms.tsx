@@ -38,18 +38,19 @@ export function PortalSetPassword({ token }: { token: string }) {
       <div><Label htmlFor="password" info="At least 12 characters. A short sentence you'll remember works well.">New password</Label><PasswordInput id="password" name="password" autoComplete="new-password" /></div>
       <div><Label htmlFor="confirm">Type it again</Label><PasswordInput id="confirm" name="confirm" autoComplete="new-password" /></div>
       <Submit className="w-full" pending="Saving…">Save and open my trip</Submit>
+      <Link href="/login/" className="block text-center text-sm font-semibold text-pine hover:underline">← Back to sign in</Link>
     </form>
   );
 }
 
 export function PortalForgot() {
   const [state, action] = useActionState<PortalState, FormData>(portalForgot, null);
-  if (state?.ok) return <Alert tone="green">{state.ok}</Alert>;
+  if (state?.ok) return <div className="space-y-5"><Alert tone="green">{state.ok}</Alert><Link href="/login/" className="block text-center text-sm font-semibold text-pine hover:underline">← Back to sign in</Link></div>;
   return (
     <form action={action} className="space-y-5">
       <div><Label htmlFor="email">Email</Label><input id="email" name="email" type="email" autoComplete="username" required className={inputClass} /></div>
       <Submit className="w-full" pending="Sending…">Send me a reset link</Submit>
-      <Link href="/login/" className="block text-center text-sm font-semibold text-pine hover:underline">Back to sign in</Link>
+      <Link href="/login/" className="block text-center text-sm font-semibold text-pine hover:underline">← Back to sign in</Link>
     </form>
   );
 }
