@@ -12,7 +12,9 @@ const toImg = (m: Item): Img => ({ src: m.src, w: m.width, h: m.height, alt: m.a
 const kb = (n: number) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.round(n / 1024)} KB`);
 
 /** Admin pages are on another host; photos come from the same app, so a relative path works. */
-const thumb = (src: string, w = 384) => (src.endsWith(".svg") ? src : `/_next/image/?url=${encodeURIComponent(src)}&w=${w}&q=70`);
+// Only widths listed in next.config.ts (deviceSizes + imageSizes) are served; any other width is refused.
+const WIDTHS = [96, 256, 384, 640, 828, 1200, 1920];
+const thumb = (src: string, w = 384) => (src.endsWith(".svg") ? src : `/_next/image/?url=${encodeURIComponent(src)}&w=${WIDTHS.find((x) => x >= w) ?? 1920}&q=70`);
 
 export async function uploadFile(file: File, folder?: string, watermark?: boolean): Promise<Item> {
   const body = new FormData();
@@ -32,7 +34,7 @@ export function ImageField({ value, onChange, folder }: { value: Img | null; onC
       {value?.src ? (
         <div className="group relative overflow-hidden rounded-2xl border border-line bg-black/5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={thumb(value.src, 1080)} alt={value.alt} className="aspect-[16/9] w-full object-cover" />
+          <img src={thumb(value.src, 1200)} alt={value.alt} className="aspect-[16/9] w-full object-cover" />
           <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-center gap-2 bg-gradient-to-t from-black/70 to-transparent p-3 pt-10">
             <input
               value={value.alt}
