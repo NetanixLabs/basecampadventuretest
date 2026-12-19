@@ -9,6 +9,9 @@ import {
   CalendarRange,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "@/components/theme-toggle";
+
+const ROLE_LABEL: Record<string, string> = { owner: "Main admin (owner)", admin: "Main admin", editor: "Editor", sales: "Sales & operations" };
 
 const ICONS = { BarChart3, BookOpen, CalendarCheck, FileText, Film, ImageIcon, Inbox, LayoutDashboard, Mail, MapPinned, Mountain, Percent, Search, Settings, Shield, Sparkles, Star, Tag, Users, Waypoints, Receipt, Contact, Compass, Handshake, LineChart, HardHat, CalendarRange } as const;
 export type IconName = keyof typeof ICONS;
@@ -63,13 +66,16 @@ export function AdminNav({ groups, user, signOut }: { groups: NavGroup[]; user: 
       <div className="border-t border-line p-3">
         <Link href="/account" onClick={() => setOpen(false)} className="block rounded-xl px-3 py-2 hover:bg-pine/8">
           <span className="block truncate text-sm font-semibold">{user.name}</span>
-          <span className="block truncate text-xs text-muted">{user.email} · {user.role === "editor" ? "Editor" : "Main admin"}</span>
+          <span className="block truncate text-xs text-muted">{user.email} · {ROLE_LABEL[user.role] ?? user.role}</span>
         </Link>
-        <form action={signOut}>
-          <button type="submit" className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-ink-soft hover:bg-pine/8 hover:text-pine">
-            <LogOut className="size-4" aria-hidden /> Sign out
-          </button>
-        </form>
+        <div className="mt-1 flex items-center justify-between gap-2 pr-1">
+          <form action={signOut} className="min-w-0 flex-1">
+            <button type="submit" className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-ink-soft hover:bg-pine/8 hover:text-pine">
+              <LogOut className="size-4" aria-hidden /> Sign out
+            </button>
+          </form>
+          <ThemeToggle className="size-9 shrink-0 [&_svg]:size-5" />
+        </div>
       </div>
     </div>
   );
@@ -78,9 +84,12 @@ export function AdminNav({ groups, user, signOut }: { groups: NavGroup[]; user: 
     <>
       <div className="sticky top-0 z-40 flex items-center justify-between border-b border-line bg-card/95 px-4 py-3 backdrop-blur lg:hidden">
         <Link href="/" className="text-sm font-bold">Base Camp Admin</Link>
-        <button type="button" onClick={() => setOpen(true)} className="grid size-10 place-items-center rounded-full border border-line" aria-label="Open menu">
-          <Menu className="size-5" />
-        </button>
+        <div className="flex items-center gap-2">
+          <ThemeToggle className="[&_svg]:size-5" />
+          <button type="button" onClick={() => setOpen(true)} className="grid size-10 place-items-center rounded-full border border-line" aria-label="Open menu">
+            <Menu className="size-5" />
+          </button>
+        </div>
       </div>
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-line bg-card lg:block">{body}</aside>
       {open ? (

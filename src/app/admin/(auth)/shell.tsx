@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 /** The calm, branded frame around every sign-in screen. */
 export function AuthShell({ title, subtitle, children }: { title: string; subtitle?: React.ReactNode; children: React.ReactNode }) {
@@ -12,7 +13,8 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
           <p className="font-display mt-3 max-w-md text-3xl leading-tight font-bold">Everything on the website, managed from one calm place.</p>
         </div>
       </div>
-      <div className="flex items-center justify-center px-4 py-12 sm:px-8">
+      <div className="relative flex items-center justify-center px-4 py-12 sm:px-8">
+        <ThemeToggle className="absolute top-4 right-4 [&_svg]:size-5" />
         <div className="w-full max-w-sm">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/logo.svg" alt="Base Camp Adventure" width={132} height={76} className="mb-8 h-14 w-auto dark:hidden" />
