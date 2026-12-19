@@ -18,8 +18,8 @@ export function bareTitle(title: string | null | undefined) {
 export function fullTitle(seoTitle: string | null | undefined, title: string) {
   const t = bareTitle(seoTitle) || title;
   const branded = `${t} | ${site.name}`;
-  // Google shows about 60 characters; add the brand only when it still fits.
-  return branded.length <= 62 ? branded : t;
+  // Google shows about 60 characters; add the brand only when the whole title still fits.
+  return branded.length <= 60 ? branded : t;
 }
 
 /** Search results show about 160 characters: cut longer text at a word, with an ellipsis. */

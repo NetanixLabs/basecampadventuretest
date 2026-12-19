@@ -5,7 +5,7 @@ import { regionMeta } from "@/lib/site";
 
 export const metadata = meta({
   path: "/destination/",
-  title: "Destinations: Everest, Annapurna, Langtang, Manaslu, Bhutan & Tibet",
+  title: "Destinations: Everest, Annapurna, Langtang, Bhutan & Tibet",
   description: "Choose your region: Everest, Annapurna, Langtang, Manaslu, Mustang and the remote west, plus Bhutan and Tibet. Trips, prices and local guides for each.",
 });
 
