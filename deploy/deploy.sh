@@ -80,7 +80,8 @@ if [ "$ok" != 0 ]; then
 fi
 
 # Prepare photo sizes for new or changed pages in the background, at low priority.
-nohup nice -n 19 node "$NEW/scripts/warm-cache.mjs" http://127.0.0.1:3000 >> "$ROOT/backups/warm-cache.log" 2>&1 &
+# 9>&- : it must not keep the deploy lock (file 9) open, or the next deploy waits for it.
+nohup nice -n 19 node "$NEW/scripts/warm-cache.mjs" http://127.0.0.1:3000 >> "$ROOT/backups/warm-cache.log" 2>&1 9>&- &
 
 # Keep the last 5 releases for instant rollback.
 # Tidying up never fails a deploy that is already live; it only warns.
