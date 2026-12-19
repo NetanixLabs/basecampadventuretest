@@ -1,6 +1,7 @@
 import { AdminNav, type NavGroup } from "@/components/admin/nav";
 import { db } from "@/lib/admin/db";
 import { can, requireUser } from "@/lib/admin/guards";
+import { StepUpProvider } from "@/components/admin/step-up";
 import { signOut } from "../(auth)/actions";
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
@@ -52,28 +53,28 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     {
       label: "Growth",
       items: [
-        ...(can(r, "content") ? [{ href: "/seo", label: "SEO health", icon: "Search" as const }, { href: "/redirects", label: "Redirects", icon: "Waypoints" as const }] : []),
+        ...(can(r, "content") ? [{ href: "/seo", label: "SEO health", icon: "Search" as const }, { href: "/backlinks", label: "Backlinks & broken links", icon: "Link2" as const }, { href: "/redirects", label: "Redirects", icon: "Waypoints" as const }] : []),
         ...(can(r, "email") ? [{ href: "/emails", label: "Email templates", icon: "Mail" as const }] : []),
       ],
     },
-    ...(can(r, "settings")
-      ? [{
-          label: "System",
-          items: [
-            { href: "/settings", label: "Settings", icon: "Settings" as const },
-            ...(can(r, "users") ? [{ href: "/users", label: "Team accounts", icon: "Shield" as const }] : []),
-            { href: "/activity", label: "Activity log", icon: "BarChart3" as const },
-          ],
-        }]
-      : []),
+    {
+      label: "System",
+      items: [
+        ...(can(r, "settings") ? [{ href: "/settings", label: "Settings", icon: "Settings" as const }] : []),
+        ...(can(r, "users") ? [{ href: "/users", label: "Team accounts", icon: "Shield" as const }] : []),
+        ...(can(r, "settings") ? [{ href: "/activity", label: "Activity log", icon: "BarChart3" as const }] : []),
+      ],
+    },
   ].filter((g) => g.items.length);
 
   return (
     <div className="min-h-dvh">
       <AdminNav groups={groups} user={{ name: user.name, email: user.email, role: user.role }} signOut={signOut} />
       {/* Content uses the full width beside the menu (capped on very wide screens); it can never push the page sideways. */}
-      <div className="min-w-0 overflow-x-clip lg:pl-64">
-        <main className="mx-auto w-full min-w-0 max-w-[1680px] px-4 py-6 sm:px-6 lg:px-10 lg:py-10">{children}</main>
+      <div className="admin-shell min-w-0 overflow-x-clip lg:pl-64">
+        <main className="admin-main mx-auto w-full min-w-0 max-w-[1680px] px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+          <StepUpProvider method={user.totpEnabled ? "code" : "password"}>{children}</StepUpProvider>
+        </main>
       </div>
     </div>
   );
