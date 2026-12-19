@@ -159,8 +159,11 @@ export function SiteFooter() {
         </div>
 
         <div className="relative border-t border-white/10">
-          <div className="mx-auto flex max-w-site flex-col items-center gap-3 px-4 py-6 text-xs text-white/50 sm:flex-row sm:justify-between sm:px-6 lg:px-6">
-            <p>© {year} {site.legalName}. <Tr>All rights reserved.</Tr></p>
+          <div className="mx-auto flex max-w-site flex-col items-center gap-4 px-4 py-6 text-xs text-white/50 sm:px-6 lg:flex-row lg:justify-between lg:gap-3 lg:px-6">
+            <div className="space-y-1.5 text-center lg:text-left">
+              <p>© {year} {site.legalName}. <Tr>All rights reserved.</Tr></p>
+              <p>Managed and designed by <a href="https://netanixlab.com/" target="_blank" rel="noopener" className="font-semibold text-white/75 underline-offset-2 hover:text-white hover:underline">Netanix Lab</a></p>
+            </div>
             <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
               <Link href="/image-attributions/" className="hover:text-white"><Tr>Photo credits</Tr></Link>
               <Link href="/privacy-policy/" className="hover:text-white"><Tr>Privacy Policy</Tr></Link>

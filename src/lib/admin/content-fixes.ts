@@ -214,6 +214,7 @@ export const OTHER_FIXES: (Fix & { collection: string })[] = [
   { id: "2026-12-title-pages-culture-of-nepal", collection: "pages", slugs: ["culture-of-nepal"], transform: (t) => seoTitle(t, "Culture of Nepal - Understanding the DiveArsity of Ethnic Groups", "Culture of Nepal | The Diversity of Its Ethnic Groups") },
   { id: "2026-12-spelling-everest-region", collection: "destinations", slugs: ["everest-region"], replace: [["Everest riegion has several trekking routes from easy to stenarous deficulty lavel.", "Everest region has several trekking routes from easy to strenuous difficulty level."]] },
   { id: "2026-12-spelling-ebc-faqs", collection: "posts", slugs: ["everest-base-camp-trek-faqs"], replace: [["to provide them accomodation, there are", "to provide them accommodation, there are"]] },
+  { id: "2026-12-hide-video-review-copies", collection: "videoReviews", slugs: ["review-preview-2", "review-preview-3", "review-preview-4", "review-preview-5"], transform: (t) => ({ ...t, hidden: true }) },
   { id: "2026-12-spelling-manaslu-cost", collection: "posts", slugs: ["manaslu-trek-cost"], replace: [["connected with teh world", "connected with the world"]] },
 ];
 
