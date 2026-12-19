@@ -44,7 +44,8 @@ import { formatDate } from "@/lib/utils";
 export const metadata = meta({
   path: "/",
   title: "Base Camp Adventure - Tours and Trekking Company in Nepal",
-  description: site.description,
+  // The words people search for: who we are, where we are, the treks they look up.
+  description: "Local trekking company in Kathmandu since 2009: Everest Base Camp, Annapurna, Langtang and Manaslu treks, tours and climbs in Nepal, Bhutan and Tibet.",
 });
 
 export default function HomePage() {

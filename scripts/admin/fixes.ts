@@ -7,7 +7,7 @@
 import "dotenv/config";
 import { db } from "@/lib/admin/db";
 import { collection } from "@/lib/admin/collections";
-import { FIXES, appliesTo, applyFix } from "@/lib/admin/content-fixes";
+import { FIXES, OTHER_FIXES, appliesTo, applyFix } from "@/lib/admin/content-fixes";
 import { writeCollection, writeSettings } from "@/lib/admin/publish";
 
 async function main() {
@@ -41,7 +41,29 @@ async function main() {
     await db.setting.upsert({ where: { key: "contentFixes" }, create: { key: "contentFixes", value: [...done], public: false }, update: { value: [...done] } });
   }
   if (changed) await writeCollection(collection("trips")!);
-  console.log(changed ? `content fixes: ${changed} trips corrected and republished` : "content fixes: nothing to do");
+  // Destinations, blog posts and other content: same once-only rule.
+  const otherTodo = OTHER_FIXES.filter((f) => !done.has(f.id));
+  const republish = new Set<string>();
+  for (const f of otherTodo) {
+    for (const e of await db.entry.findMany({ where: { collection: f.collection } })) {
+      if (!appliesTo(f, e.slug)) continue;
+      const data = applyFix(e.data as unknown, f, e.slug);
+      const live = applyFix(e.live as unknown, f, e.slug);
+      if (JSON.stringify(data) !== JSON.stringify(e.data) || JSON.stringify(live) !== JSON.stringify(e.live)) {
+        await db.entry.update({ where: { id: e.id }, data: { data: data as object, ...(e.live ? { live: live as object } : {}) } });
+        republish.add(f.collection);
+        changed++;
+        console.log("corrected", f.collection, e.slug);
+      }
+    }
+    done.add(f.id);
+  }
+  if (otherTodo.length) await db.setting.upsert({ where: { key: "contentFixes" }, create: { key: "contentFixes", value: [...done], public: false }, update: { value: [...done] } });
+  for (const key of republish) {
+    const def = collection(key);
+    if (def) await writeCollection(def);
+  }
+  console.log(changed ? `content fixes: ${changed} items corrected and republished` : "content fixes: nothing to do");
 }
 
 main().then(() => process.exit(0), (e) => { console.error(e); process.exit(1); });

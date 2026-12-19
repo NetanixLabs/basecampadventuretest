@@ -24,6 +24,12 @@ const days = (t: TripData, fn: (d: Day) => Day): TripData => (Array.isArray(t.it
 const KP_NUM = /5([.,   ]?)545(?= ?(?:m\b|meters|metres|m\)|m<|m\.|m,))/g;
 
 export const FIXES: Fix[] = [
+  // Spelling carried over from the old site (19 Dec 2026). Exact phrases only, so photo file names and links are untouched.
+  { id: "2026-12-spelling-manaslu", slugs: ["manaslu-circuit-trek"], replace: [["Learn all bout Manaslu", "Learn all about Manaslu"]] },
+  { id: "2026-12-spelling-poonhill3", slugs: ["3-days-ghorepani-poon-hill-trek"], replace: [["Food and Accomodation", "Food and Accommodation"]] },
+  { id: "2026-12-spelling-luxury-ebc", slugs: ["luxury-lodge-trek-to-everest-base-camp-with-helicopter-return"], replace: [["Accomodation and Meals", "Accommodation and Meals"], ["The accomodation during this journey", "The accommodation during this journey"], ["minimizing teh risks", "minimizing the risks"]] },
+  { id: "2026-12-spelling-ac-insurance", slugs: ["annapurna-circuit-trek"], replace: [["travel insurance wich covers", "travel insurance which covers"]] },
+  { id: "2026-12-spelling-seti", slugs: ["seti-river-rafting"], replace: [["most recomended for", "most recommended for"]] },
   // 3 Nov 2026: clear typos
   { id: "2026-11-ebc3-namche", slugs: ["3-days-everest-base-camp-trek"], replace: [["Fly from Namche Bazaar (5,545 m / 18,192 ft) to Kala Patthar", "Fly from Namche Bazaar (3,440 m / 11,286 ft) to Kala Patthar (5,545 m / 18,192 ft)"]] },
   { id: "2026-11-ebcgokyo-altitudes", slugs: ["everest-base-camp-and-gokyo-trek"], replace: [["Namche Bazaar (33,440 m / 11,286 ft)", "Namche Bazaar (3,440 m / 11,286 ft)"], ["Machhermo (4,470 m / 15,715 ft)", "Machhermo (4,470 m / 14,665 ft)"]] },
@@ -147,6 +153,13 @@ export const FIXES: Fix[] = [
 const escapeJson = (s: string) => JSON.stringify(s).slice(1, -1);
 
 /** Applies one fix to a trip (or to any JSON value that belongs to it, such as its translations). */
+/** One-time corrections for content other than trips (destinations, blog posts…), same rules as FIXES. */
+export const OTHER_FIXES: (Fix & { collection: string })[] = [
+  { id: "2026-12-spelling-everest-region", collection: "destinations", slugs: ["everest-region"], replace: [["Everest riegion has several trekking routes from easy to stenarous deficulty lavel.", "Everest region has several trekking routes from easy to strenuous difficulty level."]] },
+  { id: "2026-12-spelling-ebc-faqs", collection: "posts", slugs: ["everest-base-camp-trek-faqs"], replace: [["to provide them accomodation, there are", "to provide them accommodation, there are"]] },
+  { id: "2026-12-spelling-manaslu-cost", collection: "posts", slugs: ["manaslu-trek-cost"], replace: [["connected with teh world", "connected with the world"]] },
+];
+
 export function applyFix<T>(value: T, fix: Fix, slug?: string): T {
   if (value == null) return value;
   let s = JSON.stringify(value);

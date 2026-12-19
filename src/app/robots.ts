@@ -15,6 +15,5 @@ export default function robots(): MetadataRoute.Robots {
       { userAgent: ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User", "Claude-SearchBot", "PerplexityBot", "Google-Extended", "Applebot-Extended", "CCBot"], allow: "/", disallow: privatePaths },
     ],
     sitemap: `${site.url}/sitemap.xml`,
-    host: site.url,
   };
 }
