@@ -52,8 +52,8 @@ export function Composer({ trips, codes }: { trips: { value: string; label: stri
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`/_next/image/?url=${encodeURIComponent(v.hero)}&w=828&q=70`} alt="" className="aspect-[15/8] w-full object-cover" />
                 <div className="absolute top-2 right-2 flex gap-1">
-                  <button type="button" onClick={() => setPicker(true)} className="rounded-lg bg-white/95 px-3 py-1.5 text-xs font-semibold text-ink">Change</button>
-                  <button type="button" onClick={() => set("hero", "")} className="rounded-lg bg-white/95 px-2 py-1.5 text-ink" aria-label="Remove photo"><X className="size-3.5" /></button>
+                  <button type="button" onClick={() => setPicker(true)} className="rounded-lg bg-card/95 px-3 py-1.5 text-xs font-semibold text-ink">Change</button>
+                  <button type="button" onClick={() => set("hero", "")} className="rounded-lg bg-card/95 px-2 py-1.5 text-ink" aria-label="Remove photo"><X className="size-3.5" /></button>
                 </div>
               </div>
             ) : (

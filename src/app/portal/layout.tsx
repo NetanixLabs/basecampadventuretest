@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function PortalRoot({ children }: { children: React.ReactNode }) {
-  return <div className="min-h-dvh bg-[color-mix(in_oklab,var(--pine)_4%,var(--paper,#f6f9fa))] text-ink">{children}</div>;
+  return <div className="min-h-dvh bg-[color-mix(in_oklab,var(--pine)_4%,var(--snow))] text-ink">{children}</div>;
 }

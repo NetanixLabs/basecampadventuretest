@@ -39,10 +39,10 @@ export function ImageField({ value, onChange, folder }: { value: Img | null; onC
               onChange={(e) => onChange({ ...value, alt: e.target.value })}
               placeholder="Describe the photo (for Google and screen readers)"
               aria-label="Photo description"
-              className="min-w-0 flex-1 rounded-lg bg-white/95 px-3 py-1.5 text-sm text-ink focus:outline-none"
+              className="min-w-0 flex-1 rounded-lg bg-card/95 px-3 py-1.5 text-sm text-ink focus:outline-none"
             />
-            <button type="button" onClick={() => setOpen(true)} className="rounded-lg bg-white/95 px-3 py-1.5 text-sm font-semibold text-ink">Change</button>
-            <button type="button" onClick={() => onChange(null)} className="rounded-lg bg-white/95 px-2 py-1.5 text-ink" aria-label="Remove photo"><Trash2 className="size-4" /></button>
+            <button type="button" onClick={() => setOpen(true)} className="rounded-lg bg-card/95 px-3 py-1.5 text-sm font-semibold text-ink">Change</button>
+            <button type="button" onClick={() => onChange(null)} className="rounded-lg bg-card/95 px-2 py-1.5 text-ink" aria-label="Remove photo"><Trash2 className="size-4" /></button>
           </div>
         </div>
       ) : (
@@ -81,9 +81,9 @@ export function GalleryField({ value, onChange, folder }: { value: Img[]; onChan
             <img src={thumb(img.src)} alt={img.alt} loading="lazy" className="aspect-[4/3] w-full cursor-grab object-cover" />
             <span className="absolute top-1.5 left-1.5 rounded-md bg-black/60 px-1.5 text-xs font-bold text-white">{i + 1}</span>
             <div className="absolute top-1.5 right-1.5 flex gap-1 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
-              <button type="button" onClick={() => move(i, i - 1)} className="grid size-7 place-items-center rounded-md bg-white/95" aria-label="Move earlier"><ArrowLeft className="size-3.5" /></button>
-              <button type="button" onClick={() => move(i, i + 1)} className="grid size-7 place-items-center rounded-md bg-white/95" aria-label="Move later"><ArrowRight className="size-3.5" /></button>
-              <button type="button" onClick={() => onChange(value.filter((_, j) => j !== i))} className="grid size-7 place-items-center rounded-md bg-white/95" aria-label="Remove photo"><X className="size-3.5" /></button>
+              <button type="button" onClick={() => move(i, i - 1)} className="grid size-7 place-items-center rounded-md bg-card/95 text-ink" aria-label="Move earlier"><ArrowLeft className="size-3.5" /></button>
+              <button type="button" onClick={() => move(i, i + 1)} className="grid size-7 place-items-center rounded-md bg-card/95 text-ink" aria-label="Move later"><ArrowRight className="size-3.5" /></button>
+              <button type="button" onClick={() => onChange(value.filter((_, j) => j !== i))} className="grid size-7 place-items-center rounded-md bg-card/95 text-ink" aria-label="Remove photo"><X className="size-3.5" /></button>
             </div>
             <input
               value={img.alt}
