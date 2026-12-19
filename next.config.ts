@@ -5,19 +5,20 @@ import { CONTENT_REDIRECTS } from "./src/lib/redirects";
  * Content Security Policy.
  *
  * Third parties are listed by name and only for what they need:
- * tawk.to (live chat), Google Analytics 4, and YouTube's no-cookie player.
+ * tawk.to (live chat), Google Analytics 4 with its linked Google Ads tag
+ * (conversions and remarketing), and YouTube's no-cookie player.
  * WeTravel checkout opens on its own domain, so it needs no entry here.
  */
 const csp = [
   "default-src 'self'",
   process.env.NODE_ENV === "production"
-    ? "script-src 'self' 'unsafe-inline' https://embed.tawk.to https://*.tawk.to https://www.googletagmanager.com"
-    : "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://embed.tawk.to https://*.tawk.to https://www.googletagmanager.com",
+    ? "script-src 'self' 'unsafe-inline' https://embed.tawk.to https://*.tawk.to https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.google.com"
+    : "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://embed.tawk.to https://*.tawk.to https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.google.com",
   "style-src 'self' 'unsafe-inline' https://*.tawk.to https://fonts.googleapis.com",
-  "img-src 'self' data: blob: https://*.tawk.to https://tawk.link https://i.ytimg.com https://www.googletagmanager.com https://*.google-analytics.com",
+  "img-src 'self' data: blob: https://*.tawk.to https://tawk.link https://i.ytimg.com https://www.googletagmanager.com https://*.google-analytics.com https://www.google.com https://www.google.com.np https://*.doubleclick.net https://www.googleadservices.com",
   "font-src 'self' data: https://*.tawk.to https://fonts.gstatic.com",
-  "connect-src 'self' https://*.tawk.to wss://*.tawk.to https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
-  "frame-src https://*.tawk.to https://www.youtube-nocookie.com",
+  "connect-src 'self' https://*.tawk.to wss://*.tawk.to https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.google.com https://*.doubleclick.net https://www.googleadservices.com",
+  "frame-src https://*.tawk.to https://www.youtube-nocookie.com https://td.doubleclick.net https://www.googletagmanager.com",
   "media-src 'self' https://*.tawk.to",
   "object-src 'none'",
   "frame-ancestors 'none'",
