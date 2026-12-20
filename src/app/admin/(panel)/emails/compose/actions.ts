@@ -7,7 +7,7 @@ import { isSenderRole, officeEmail, sendRaw } from "@/lib/admin/email/send";
 import { Denied, assertUser } from "@/lib/admin/guards";
 import { limit } from "@/lib/admin/rate-limit";
 
-export type Draft = { to: string; from: string; subject: string; heading: string; body: string; button: string; link: string; sign: boolean };
+export type Draft = { to: string; from: string; subject: string; heading: string; body: string; button: string; link: string; sign: string };
 
 const MAX_TO = 50;
 
@@ -19,17 +19,18 @@ function recipients(raw: string) {
   return { good, bad };
 }
 
-function content(d: Draft, signedBy?: string): EmailContent {
+function content(d: Draft): EmailContent {
+  const signedBy = d.sign.trim().replace(/\s+/g, " ").slice(0, 80) || undefined;
   const blocks: EmailBlock[] = [{ kind: "text", text: d.body.slice(0, 10_000) }];
   const link = d.link.trim();
   if (d.button.trim() && /^https:\/\/[^\s"<>]+$/i.test(link)) blocks.push({ kind: "button", label: d.button.trim().slice(0, 60), href: link });
   const subject = d.subject.trim().slice(0, 200);
-  return { preview: subject, heading: (d.heading.trim() || subject).slice(0, 200), blocks, signedBy };
+  return { preview: subject, heading: (d.heading.trim() || subject).slice(0, 200), blocks, signedBy, manual: true };
 }
 
 export async function previewEmail(d: Draft) {
-  const { user } = await assertUser("email");
-  return renderHtml(content(d, d.sign ? user.name : undefined), { base: "" });
+  await assertUser("email");
+  return renderHtml(content(d), { base: "" });
 }
 
 export async function sendEmail(d: Draft, test: boolean): Promise<{ ok: boolean; message: string; failed?: string[] }> {
@@ -46,7 +47,7 @@ export async function sendEmail(d: Draft, test: boolean): Promise<{ ok: boolean;
     const r = await limit(`compose:${user.id}`, { limit: 300, windowMs: 60 * 60_000, blockMs: 30 * 60_000 });
     if (!r.ok) return { ok: false, message: "That's a lot of emails in one hour. Please wait a little and try again." };
 
-    const c = content(d, d.sign ? user.name : undefined);
+    const c = content(d);
     const subject = (test ? "[Test] " : "") + d.subject.trim().slice(0, 200);
     const replyTo = await officeEmail();
     // One email per person, so nobody sees the other addresses.

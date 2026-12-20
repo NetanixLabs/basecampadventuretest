@@ -20,7 +20,9 @@ export type EmailContent = {
   heading: string;
   blocks: EmailBlock[];
   unsubscribeUrl?: string;
-  /** Written by a person (Emails → Write an email): signed by them, without the "sent automatically" line. */
+  /** Written by a person (Emails → Write an email): no "sent automatically" line. */
+  manual?: boolean;
+  /** The name under "Warm regards"; empty = the team. */
   signedBy?: string;
 };
 
@@ -119,7 +121,7 @@ Warm regards,<br><strong style="font-size:16px">${esc(c.signedBy || `The ${site.
 </td></tr>
 <tr><td align="center" style="padding:24px 8px 0">${socialRow(base)}</td></tr>
 <tr><td align="center" style="padding:16px 8px 24px;font-size:12px;line-height:1.6;color:${MUTED}">
-${c.signedBy ? `Questions? Write to us at <a href="mailto:${site.email}" style="color:${PINE};font-weight:600">${site.email}</a> or WhatsApp us on ${esc(site.mobile)}.` : `This email was sent automatically, please don't reply to it. For any questions, write to us at <a href="mailto:${site.email}" style="color:${PINE};font-weight:600">${site.email}</a>.`}<br><br>
+${c.manual || c.signedBy ? `Questions? Write to us at <a href="mailto:${site.email}" style="color:${PINE};font-weight:600">${site.email}</a> or WhatsApp us on ${esc(site.mobile)}.` : `This email was sent automatically, please don't reply to it. For any questions, write to us at <a href="mailto:${site.email}" style="color:${PINE};font-weight:600">${site.email}</a>.`}<br><br>
 <strong style="color:${INK}">${esc(site.name)}</strong> · Treks, tours and expeditions in Nepal since ${site.founded}<br>
 ${esc(site.legalName)} · ${esc(site.address.street)}, ${esc(site.address.city)}, Nepal<br>
 <a href="tel:${esc(site.phone)}" style="color:${MUTED}">${esc(site.phone)}</a> · <a href="https://wa.me/${site.whatsapp}" style="color:${MUTED}">WhatsApp ${esc(site.mobile)}</a> · <a href="mailto:${site.email}" style="color:${MUTED}">${site.email}</a><br>
@@ -136,7 +138,7 @@ export function renderText(c: EmailContent): string {
     if (b.kind === "details") lines.push(...b.rows.map(([k, v]) => `${k}: ${v}`), "");
     if (b.kind === "chat") lines.push(...b.lines.map((l) => `[${l.time}] ${l.who}: ${l.text}`), "");
   }
-  lines.push(`Warm regards,`, c.signedBy || `The ${site.name} team`, `${site.phone} · ${site.email}`, "", c.signedBy ? `Questions? Write to us at ${site.email}.` : `This email was sent automatically, please don't reply to it. For any questions, write to us at ${site.email}.`);
+  lines.push(`Warm regards,`, c.signedBy || `The ${site.name} team`, `${site.phone} · ${site.email}`, "", c.manual || c.signedBy ? `Questions? Write to us at ${site.email}.` : `This email was sent automatically, please don't reply to it. For any questions, write to us at ${site.email}.`);
   if (c.unsubscribeUrl) lines.push("", `Unsubscribe: ${c.unsubscribeUrl}`);
   return lines.join("\n");
 }

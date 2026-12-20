@@ -10,7 +10,7 @@ const plain = (a: string) => a.match(/<([^>]+)>/)?.[1] ?? a;
 const count = (to: string) => new Set(to.split(/[\s,;]+/).map((s) => s.trim().toLowerCase()).filter((s) => s.includes("@"))).size;
 
 export function Composer({ senders, name, to }: { senders: Sender[]; name: string; to: string }) {
-  const [d, setD] = useState<Draft>({ to, from: senders[0]?.role ?? "bookings", subject: "", heading: "", body: "", button: "", link: "", sign: true });
+  const [d, setD] = useState<Draft>({ to, from: senders[0]?.role ?? "bookings", subject: "", heading: "", body: "", button: "", link: "", sign: "" });
   const [html, setHtml] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
@@ -55,7 +55,11 @@ export function Composer({ senders, name, to }: { senders: Sender[]; name: strin
             <div><Label htmlFor="button" hint="optional">Button label</Label><input id="button" value={d.button} onChange={(e) => set("button", e.target.value)} maxLength={60} placeholder="See the trip" className={inputClass} /></div>
             <div><Label htmlFor="link" hint={d.button ? undefined : "optional"}>Button link</Label><input id="link" type="url" value={d.link} onChange={(e) => set("link", e.target.value)} placeholder="https://basecampadventure.com/…" className={inputClass} required={!!d.button.trim()} /></div>
           </div>
-          <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={d.sign} onChange={(e) => set("sign", e.target.checked)} className="size-4 accent-[var(--pine)]" /> Sign with my name ({name})</label>
+          <div>
+            <Label htmlFor="sign" hint="optional" info="The name under &quot;Warm regards&quot;. Leave it empty to sign as the team.">Signed by</Label>
+            <input id="sign" value={d.sign} onChange={(e) => set("sign", e.target.value)} maxLength={80} placeholder="The Base Camp Adventure team" autoComplete="off" className={inputClass} />
+            {name && !d.sign ? <button type="button" onClick={() => set("sign", name)} className="mt-1.5 text-xs font-semibold text-pine hover:underline">Use my name ({name})</button> : null}
+          </div>
           <div className="flex flex-wrap gap-2">
             <button type="submit" disabled={pending} className="rounded-full bg-pine px-6 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{pending ? "Sending…" : "Send"}</button>
             <button type="button" disabled={pending} onClick={() => send(true)} className="rounded-full border border-line px-5 py-2.5 text-sm font-semibold hover:border-pine disabled:opacity-50">Send me a test</button>
