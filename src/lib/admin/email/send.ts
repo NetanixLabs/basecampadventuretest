@@ -95,6 +95,24 @@ async function newsletterRoute(): Promise<{ t: Transporter | null; from: string 
   return { t: await mailer(), from: await senderAddress("bookings") };
 }
 
+/**
+ * A short network problem or a "try again later" answer (4xx) gets two more
+ * tries, 1 and 4 seconds apart. A permanent refusal (5xx, e.g. a bad address)
+ * fails straight away.
+ */
+async function withRetry<T>(send: () => Promise<T>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await send();
+    } catch (e) {
+      const err = e as { code?: string; responseCode?: number };
+      const temporary = (err.responseCode !== undefined && err.responseCode >= 400 && err.responseCode < 500) || ["ECONNECTION", "ETIMEDOUT", "ESOCKET", "EDNS", "ECONNRESET"].includes(err.code ?? "");
+      if (!temporary || attempt >= 2) throw e;
+      await new Promise((r) => setTimeout(r, attempt ? 4000 : 1000));
+    }
+  }
+}
+
 export type Attachment = { filename: string; content: Buffer; contentType: string };
 
 export async function sendRaw(to: string, subject: string, content: EmailContent, template = "custom", replyTo?: string, attachments?: Attachment[], from?: SenderRole) {
@@ -128,7 +146,8 @@ export async function sendHtml(to: string, subject: string, html: string, text: 
       status = "logged";
       console.info(`\n[email] from ${from} to ${to}\nSubject: ${subject}\n${text}\n${opts.attachments?.length ? `Attachments: ${opts.attachments.map((a) => `${a.filename} (${a.content.length} bytes)`).join(", ")}\n` : ""}`);
     } else {
-      const info = await m.sendMail({
+      const mail = m;
+      const info = await withRetry(() => mail.sendMail({
         from,
         to,
         subject,
@@ -137,7 +156,7 @@ export async function sendHtml(to: string, subject: string, html: string, text: 
         replyTo: opts.replyTo,
         attachments: opts.attachments,
         headers: opts.unsubscribeUrl ? { "List-Unsubscribe": `<${opts.unsubscribeUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } : undefined,
-      });
+      }));
       providerId = info.messageId ?? null;
     }
   } catch (cause) {
