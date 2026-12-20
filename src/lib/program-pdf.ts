@@ -51,9 +51,14 @@ function blocks(html: string): Block[] {
 
 /* ------------------------------------------------------------- assets */
 
+/** Only the site's own files: a path like /media/x.webp, never another address. */
 async function fetchBuffer(url: string) {
   try {
-    const res = await fetch(url);
+    const m = /^(https?:\/\/[^/]+)(\/(?!\/)[^\s\\]*)$/.exec(url);
+    if (!m) return null;
+    const u = new URL(m[2], m[1]);
+    if (u.origin !== m[1]) return null;
+    const res = await fetch(u, { redirect: "error", signal: AbortSignal.timeout(10_000) });
     return res.ok ? Buffer.from(await res.arrayBuffer()) : null;
   } catch {
     return null;

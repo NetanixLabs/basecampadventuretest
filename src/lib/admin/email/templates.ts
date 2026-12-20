@@ -302,7 +302,7 @@ export const TEMPLATES: TemplateDef[] = [
     vars: ["name"],
     subject: "Reset your Base Camp Adventure trip page password",
     heading: "Reset your trip page password",
-    body: "Namaste {{name}},\n\nWe received a request to reset the password for your Base Camp Adventure trip page. Choose a new one with the button below.\n\nFor your security, the link works only once and expires in one hour.\n\n**Didn't ask for this?** You can safely ignore this email. Your password stays the same.",
+    body: "Namaste {{name}},\n\nWe received a request to reset the password for your Base Camp Adventure trip page. Choose a new one with the button below.\n\nFor your security, the link works only once and expires in 10 minutes.\n\n**Didn't ask for this?** You can safely ignore this email. Your password stays the same.",
     button: "Choose a new password",
   },
   {
@@ -312,7 +312,7 @@ export const TEMPLATES: TemplateDef[] = [
     vars: ["name"],
     subject: "Reset your Base Camp admin password",
     heading: "Reset your password",
-    body: "Hi {{name}},\n\nWe received a request to reset the password for your Base Camp Adventure admin account. Choose a new one with the button below.\n\nFor your security, the link works only once and expires in 30 minutes.\n\n**Didn't ask for this?** You can safely ignore this email. Your password stays the same.",
+    body: "Hi {{name}},\n\nWe received a request to reset the password for your Base Camp Adventure admin account. Choose a new one with the button below.\n\nFor your security, the link works only once and expires in 10 minutes.\n\n**Didn't ask for this?** You can safely ignore this email. Your password stays the same.",
     button: "Choose a new password",
   },
   {

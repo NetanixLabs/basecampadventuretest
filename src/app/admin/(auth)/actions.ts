@@ -159,7 +159,7 @@ export async function confirmTotpSetup(_prev: (FormState & { codes?: string[] })
 
 export async function requestReset(_prev: FormState, form: FormData): Promise<FormState> {
   const email = String(form.get("email") ?? "").trim().toLowerCase();
-  const done = { ok: "If that email belongs to an admin account, a reset link is on its way. It works for 30 minutes." };
+  const done = { ok: "If that email belongs to an admin account, a reset link is on its way. It works for 10 minutes." };
   if (!z.email().safeParse(email).success) return { error: "Enter the email address you sign in with." };
   const ip = await clientIp();
   const a = await limit(`reset:email:${email}`, RULES.reset);
@@ -168,7 +168,10 @@ export async function requestReset(_prev: FormState, form: FormData): Promise<Fo
   const user = await db.user.findUnique({ where: { email } });
   if (user && user.status === "active") {
     const link = await issueResetLink(user.id);
-    await sendTemplate("password-reset", user.email, { name: user.name }, { buttonHref: link });
+    // Sent after the answer, so the time it takes doesn't reveal whether the account exists.
+    const to = user.email;
+    const name = user.name;
+    after(() => sendTemplate("password-reset", to, { name }, { buttonHref: link }).catch(() => undefined));
     await audit(user.id, "password.reset-requested", "user", user.id);
   }
   return done;

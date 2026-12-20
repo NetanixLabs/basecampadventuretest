@@ -1,6 +1,9 @@
 import "server-only";
+import { lookup as dnsLookup, type LookupAddress } from "node:dns";
 import { lookup } from "node:dns/promises";
-import { isIP } from "node:net";
+import http from "node:http";
+import https from "node:https";
+import { isIP, type LookupFunction } from "node:net";
 import { db } from "@/lib/admin/db";
 import { site } from "@/lib/site";
 
@@ -25,10 +28,60 @@ const ALLOW_LOCAL = process.env.BACKLINK_CHECK_ALLOW_LOCAL === "true" && process
 function privateAddress(ip: string) {
   if (isIP(ip) === 4) {
     const [a, b] = ip.split(".").map(Number);
-    return a === 10 || a === 127 || a === 0 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224;
+    const c = Number(ip.split(".")[2]);
+    return a === 10 || a === 127 || a === 0 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || (a === 192 && b === 0 && (c === 0 || c === 2)) || (a === 198 && (b === 18 || b === 19)) || (a === 198 && b === 51 && c === 100) || (a === 203 && b === 0 && c === 113) || a >= 224;
   }
   const v = ip.toLowerCase();
-  return v === "::1" || v === "::" || v.startsWith("fc") || v.startsWith("fd") || v.startsWith("fe8") || v.startsWith("fe9") || v.startsWith("fea") || v.startsWith("feb") || v.startsWith("::ffff:");
+  // Loopback, unspecified, private (fc/fd), link- and site-local (fe8–fef), IPv4 inside IPv6 (::ffff:, 64:ff9b::, 2002::), documentation.
+  return v === "::1" || v === "::" || /^f[cd]/.test(v) || /^fe[89a-f]/.test(v) || v.startsWith("::ffff:") || v.startsWith("::") || v.startsWith("64:ff9b:") || v.startsWith("2002:") || v.startsWith("2001:db8:") || v.startsWith("2001:0db8:");
+}
+
+/**
+ * Checks the address at the moment of connecting, not only beforehand, so a
+ * name that answers "public" first and "private" a second later (DNS
+ * rebinding) still can't reach this server or the private network.
+ */
+const publicOnlyLookup: LookupFunction = (hostname, options, callback) => {
+  dnsLookup(hostname, { ...options, all: true }, (err, addresses) => {
+    if (err) return callback(err, "", 0);
+    const list = addresses as unknown as LookupAddress[];
+    if (!ALLOW_LOCAL && (!list.length || list.some((a) => privateAddress(a.address)))) {
+      return callback(Object.assign(new Error("That address isn't a public website."), { code: "EPRIVATE" }), "", 0);
+    }
+    if (options.all) return (callback as unknown as (e: null, a: LookupAddress[]) => void)(null, list);
+    callback(null, list[0].address, list[0].family);
+  });
+};
+
+type Answer = { status: number; location: string | null; body: Buffer };
+
+/** One GET with no automatic redirects, at most MAX_BYTES of body, through publicOnlyLookup. */
+function get(url: URL, signal: AbortSignal): Promise<Answer> {
+  return new Promise((resolve, reject) => {
+    const lib = url.protocol === "https:" ? https : http;
+    const req = lib.request(
+      url,
+      { method: "GET", lookup: publicOnlyLookup, signal, headers: { "User-Agent": "Mozilla/5.0 (compatible; LinkCheck/1.0)", Accept: "text/html,application/xhtml+xml", "Accept-Encoding": "identity" } },
+      (res) => {
+        const chunks: Buffer[] = [];
+        let size = 0;
+        res.on("data", (c: Buffer) => {
+          size += c.length;
+          if (size > MAX_BYTES) {
+            res.destroy();
+            return;
+          }
+          chunks.push(c);
+        });
+        const done = () => resolve({ status: res.statusCode ?? 0, location: typeof res.headers.location === "string" ? res.headers.location : null, body: Buffer.concat(chunks) });
+        res.on("end", done);
+        res.on("close", done);
+        res.on("error", reject);
+      },
+    );
+    req.on("error", reject);
+    req.end();
+  });
 }
 
 async function assertPublic(u: URL) {
@@ -48,27 +101,13 @@ async function fetchPage(start: string): Promise<{ url: string; html: string }> 
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 12_000);
     try {
-      const res = await fetch(url, {
-        redirect: "manual",
-        signal: ctrl.signal,
-        headers: { "User-Agent": "Mozilla/5.0 (compatible; LinkCheck/1.0)", Accept: "text/html,application/xhtml+xml" },
-      });
-      if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
-        url = new URL(res.headers.get("location")!, url);
+      const res = await get(url, ctrl.signal);
+      if (res.status >= 300 && res.status < 400 && res.location) {
+        url = new URL(res.location, url);
         continue;
       }
-      if (!res.ok) throw new Error(`The page answered ${res.status}${res.status === 404 ? " (not found)" : ""}.`);
-      const reader = res.body?.getReader();
-      const chunks: Uint8Array[] = [];
-      let size = 0;
-      while (reader) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        size += value.length;
-        chunks.push(value);
-        if (size > MAX_BYTES) { await reader.cancel(); break; }
-      }
-      return { url: url.toString(), html: Buffer.concat(chunks).toString("utf8") };
+      if (res.status < 200 || res.status >= 300) throw new Error(`The page answered ${res.status}${res.status === 404 ? " (not found)" : ""}.`);
+      return { url: url.toString(), html: res.body.toString("utf8") };
     } catch (e) {
       throw new Error(explain(e));
     } finally {
@@ -82,7 +121,8 @@ async function fetchPage(start: string): Promise<{ url: string; html: string }> 
 function explain(e: unknown): string {
   const err = e as Error & { cause?: { code?: string } };
   if (err.name === "AbortError") return "The page took too long to answer.";
-  const code = err.cause?.code ?? "";
+  const code = err.cause?.code ?? (err as { code?: string }).code ?? "";
+  if (code === "EPRIVATE") return "That address isn't a public website.";
   if (code === "ENOTFOUND" || code === "EAI_AGAIN") return "That website can't be found (the domain may have expired).";
   if (code === "ECONNREFUSED" || code === "ECONNRESET") return "The website refused the connection.";
   if (/CERT|SSL|TLS/i.test(code) || /certificate|ssl|tls/i.test(err.cause ? String(err.cause) : "")) return "The website's security certificate isn't valid.";

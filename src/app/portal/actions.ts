@@ -82,7 +82,7 @@ export async function portalSetPassword(_: PortalState, form: FormData): Promise
 
 export async function portalForgot(_: PortalState, form: FormData): Promise<PortalState> {
   const email = String(form.get("email") ?? "").trim().toLowerCase().slice(0, 200);
-  const done = { ok: "If that email has a trip page, a reset link is on its way. It works for one hour." };
+  const done = { ok: "If that email has a trip page, a reset link is on its way. It works for 10 minutes." };
   for (const key of [`portal:reset:${email}`, `portal:ip:${await ip()}`]) {
     const r = await limit(key, key.includes(":ip:") ? RULES.ip : RULES.reset);
     if (!r.ok) return done;
@@ -90,8 +90,15 @@ export async function portalForgot(_: PortalState, form: FormData): Promise<Port
   const t = await db.traveller.findUnique({ where: { email } });
   if (!t || !t.passwordHash || t.status !== "active" || t.expiresAt < new Date() || !(await portalOn())) return done;
   const token = randomToken();
-  await db.travellerToken.create({ data: { travellerId: t.id, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + 3600_000) } });
-  await sendTemplate("portal-reset", t.email, { name: t.name.split(" ")[0] }, { buttonHref: `${env().PORTAL_URL.replace(/\/$/, "")}/set-password/?t=${token}`, replyTo: await officeEmail() });
+  // A new link cancels any earlier unused one.
+  await db.travellerToken.updateMany({ where: { travellerId: t.id, usedAt: null }, data: { usedAt: new Date() } });
+  await db.travellerToken.create({ data: { travellerId: t.id, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + 10 * 60_000) } });
+  const to = t.email;
+  const name = t.name.split(" ")[0];
+  // Sent after the answer, so the time it takes doesn't reveal whether the account exists.
+  after(async () => {
+    await sendTemplate("portal-reset", to, { name }, { buttonHref: `${env().PORTAL_URL.replace(/\/$/, "")}/set-password/?t=${token}`, replyTo: await officeEmail() }).catch(() => undefined);
+  });
   return done;
 }
 
