@@ -11,7 +11,9 @@ export type EmailBlock =
   | { kind: "button"; label: string; href: string }
   | { kind: "details"; rows: [string, string][] }
   | { kind: "note"; text: string }
-  | { kind: "code"; text: string };
+  | { kind: "code"; text: string }
+  /** A conversation, e.g. a live chat transcript. `team` lines are shaded. */
+  | { kind: "chat"; lines: { who: string; time: string; text: string; team: boolean }[] };
 
 export type EmailContent = { preview: string; heading: string; blocks: EmailBlock[]; unsubscribeUrl?: string };
 
@@ -53,9 +55,31 @@ function block(b: EmailBlock): string {
         .join("")}</table>`;
     case "note":
       return `<p style="margin:0 0 16px;padding:12px 14px;background:#eef6f7;border-radius:10px;font-size:13px;color:${MUTED}">${esc(b.text)}</p>`;
+    case "chat":
+      return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px">${b.lines
+        .map(
+          (l) =>
+            `<tr><td style="padding:0 0 8px"><div style="padding:10px 14px;border-radius:12px;${l.team ? `background:#eef6f7;margin-right:24px` : `border:1px solid ${LINE};margin-left:24px`}"><div style="font-size:12px;color:${MUTED};margin:0 0 4px"><strong style="color:${l.team ? PINE : INK}">${esc(l.who)}</strong> · ${esc(l.time)}</div><div style="font-size:14px;line-height:1.5;color:${INK};white-space:pre-wrap;word-break:break-word">${esc(l.text)}</div></div></td></tr>`,
+        )
+        .join("")}</table>`;
     case "code":
       return `<p style="margin:0 0 20px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:22px;letter-spacing:3px;font-weight:700;color:${INK}">${esc(b.text)}</p>`;
   }
+}
+
+/** Round icon links to the company's pages (PNG, because email apps don't show SVG). */
+function socialRow(base: string) {
+  const links: [string, string, string][] = [
+    ["facebook", "Facebook", site.social.facebook],
+    ["instagram", "Instagram", site.social.instagram],
+    ["x", "X (Twitter)", site.social.x],
+    ["whatsapp", "WhatsApp", `https://wa.me/${site.whatsapp}`],
+    ["tripadvisor", "Tripadvisor", site.social.tripadvisor],
+  ];
+  return `<table role="presentation" cellpadding="0" cellspacing="0"><tr>${links
+    .filter(([, , href]) => href)
+    .map(([k, label, href]) => `<td style="padding:0 5px"><a href="${esc(href)}" title="${label}"><img src="${base}/brand/email/${k}.png" width="32" height="32" alt="${label}" style="display:block;border:0;width:32px;height:32px"></a></td>`)
+    .join("")}</tr></table>`;
 }
 
 export function renderHtml(c: EmailContent, { base = site.url }: { base?: string } = {}): string {
@@ -66,13 +90,15 @@ export function renderHtml(c: EmailContent, { base = site.url }: { base?: string
 <span style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(c.preview)}</span>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f7f8"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
-<tr><td align="center" style="padding:0 0 20px"><a href="${site.url}/"><img src="${logo}" width="120" alt="${esc(site.name)}" style="display:block;border:0;width:120px;height:auto"></a></td></tr>
-<tr><td style="background:#ffffff;border-radius:18px;padding:36px 32px;border:1px solid ${LINE}">
+<tr><td style="background:#ffffff;border-radius:18px;padding:28px 32px 36px;border:1px solid ${LINE};border-top:4px solid ${PINE}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 28px;border-bottom:1px solid ${LINE}"><tr><td align="center" style="padding:0 0 20px"><a href="${site.url}/"><img src="${logo}" width="96" height="96" alt="${esc(site.name)}" style="display:block;border:0;width:96px;height:96px"></a></td></tr></table>
 <h1 style="margin:0 0 20px;font-size:24px;line-height:1.25;color:${INK}">${esc(c.heading)}</h1>
 ${c.blocks.map(block).join("\n")}
 <p style="margin:24px 0 0;color:${INK}">Warm regards,<br><strong>The ${esc(site.name)} team</strong></p>
 </td></tr>
-<tr><td align="center" style="padding:24px 8px;font-size:12px;line-height:1.6;color:${MUTED}">
+<tr><td align="center" style="padding:24px 8px 0">${socialRow(base)}</td></tr>
+<tr><td align="center" style="padding:16px 8px 24px;font-size:12px;line-height:1.6;color:${MUTED}">
+<strong style="color:${INK}">${esc(site.name)}</strong> · Treks, tours and expeditions in Nepal since ${site.founded}<br>
 ${esc(site.legalName)} · ${esc(site.address.street)}, ${esc(site.address.city)}, Nepal<br>
 <a href="tel:${esc(site.phone)}" style="color:${MUTED}">${esc(site.phone)}</a> · <a href="https://wa.me/${site.whatsapp}" style="color:${MUTED}">WhatsApp ${esc(site.mobile)}</a> · <a href="mailto:${site.email}" style="color:${MUTED}">${site.email}</a><br>
 Licensed by Nepal Tourism Board · TAAN ${esc(site.registration.find((r) => r.label === "TAAN")?.value ?? "")}
@@ -86,6 +112,7 @@ export function renderText(c: EmailContent): string {
     if (b.kind === "text" || b.kind === "note" || b.kind === "code") lines.push(b.text.replace(/\*\*/g, ""), "");
     if (b.kind === "button") lines.push(`${b.label}: ${b.href}`, "");
     if (b.kind === "details") lines.push(...b.rows.map(([k, v]) => `${k}: ${v}`), "");
+    if (b.kind === "chat") lines.push(...b.lines.map((l) => `[${l.time}] ${l.who}: ${l.text}`), "");
   }
   lines.push(`Warm regards,`, `The ${site.name} team`, `${site.phone} · ${site.email}`);
   if (c.unsubscribeUrl) lines.push("", `Unsubscribe: ${c.unsubscribeUrl}`);

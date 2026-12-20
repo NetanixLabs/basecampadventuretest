@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { listSenders } from "@/app/admin/(panel)/sender-actions";
 import { inputClass, Label } from "@/components/admin/ui";
 
-export type SenderRole = "bookings" | "payments" | "noreply";
+export type SenderRole = "bookings" | "payments" | "noreply" | "support";
 type Option = { role: SenderRole; label: string; address: string };
 
 /** Where a manual email is sent from. "" means the usual address for that email. */

@@ -44,9 +44,15 @@ const GROUPS: { title: string; info: string; keys: { k: ConfigKey; l: string; se
       { k: "SMTP_PASS", l: "Password / Send Mail token", secret: true },
       { k: "EMAIL_FROM_BOOKINGS", l: "Bookings sender", placeholder: "Base Camp Adventure <bookings@basecampadventure.com>", info: "Enquiries, booking emails, trip reminders, reviews and vouchers." },
       { k: "EMAIL_FROM_PAYMENTS", l: "Payments sender", placeholder: "Base Camp Adventure <payments@basecampadventure.com>", info: "Payment confirmations and reminders, receipts, bills and credit notes." },
-      { k: "EMAIL_FROM_NOREPLY", l: "No-reply sender", placeholder: "Base Camp Adventure <noreply@basecampadventure.com>", info: "Password resets, sign-in and invitation emails." },
+      { k: "EMAIL_FROM_NOREPLY", l: "No-reply sender", placeholder: "Base Camp Adventure <noreply@basecampadventure.com>", info: "Password resets, sign-in alerts and invitation emails." },
+      { k: "EMAIL_FROM_SUPPORT", l: "Support sender", placeholder: "Base Camp Adventure <support@basecampadventure.com>", info: "Chat transcripts, trip page welcome and messages from the team." },
       { k: "OFFICE_EMAIL", l: "Office alerts and replies go to", placeholder: "info@basecampadventure.com", info: "New enquiries, bookings and payments are emailed here, and customers' replies to any email come here too." },
     ],
+  },
+  {
+    title: "Live chat transcripts (tawk.to)",
+    info: "Emails each visitor a copy of their chat, from the support address. In tawk.to → Administration → Settings → Webhooks, create a webhook for \"Chat transcript created\" with the address https://basecampadventure.com/api/webhooks/tawk/ and paste its secret key here. Visitors who didn't give an email get nothing.",
+    keys: [{ k: "TAWK_WEBHOOK_SECRET", l: "Webhook secret key", secret: true }],
   },
   {
     title: "Newsletter sending (separate)",

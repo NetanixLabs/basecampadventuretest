@@ -1,6 +1,7 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { audit } from "@/lib/admin/audit";
@@ -8,6 +9,8 @@ import { decrypt, encrypt, hashToken } from "@/lib/admin/crypto";
 import { issueResetLink } from "@/lib/admin/reset";
 import { db } from "@/lib/admin/db";
 import { sendTemplate } from "@/lib/admin/email/send";
+import { deviceName, isNewDevice, nepalTime } from "@/lib/admin/email/login-alert";
+import { env } from "@/lib/admin/env";
 import { dummyHash, hashPassword, passwordProblem, verifyPassword } from "@/lib/admin/password";
 import { clearLimit, clientIp, limit, RULES, waitText } from "@/lib/admin/rate-limit";
 import { createSession, endSession, getAuth, markMfa, mfaRequired, revokeAll, revokeSession } from "@/lib/admin/session";
@@ -39,6 +42,19 @@ export async function signIn(_prev: FormState, form: FormData): Promise<FormStat
   }
 
   await clearLimit(`login:email:${email}`);
+  // The password was right: if it's from a device this account hasn't used,
+  // tell the owner of the account (in the background, so sign-in isn't slowed).
+  const ua = (await headers()).get("user-agent")?.slice(0, 300) ?? null;
+  const earlier = await db.session.findMany({ where: { userId: user.id }, select: { ipAddress: true, userAgent: true }, orderBy: { createdAt: "desc" }, take: 100 });
+  if (isNewDevice(earlier, ip, ua)) {
+    const vars = { name: user.name.split(" ")[0], when: nepalTime(), device: deviceName(ua), ip };
+    after(() =>
+      sendTemplate("login-alert", user.email, vars, {
+        details: [["When", `${vars.when} (Nepal time)`], ["Device", vars.device], ["IP address", ip]],
+        buttonHref: `${env().ADMIN_URL.replace(/\/$/, "")}/forgot/`,
+      }).catch(() => undefined),
+    );
+  }
   await createSession(user.id);
   await db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
   await audit(user.id, "login.password", "user", user.id);

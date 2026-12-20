@@ -2,6 +2,8 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { deviceName, isNewDevice, nepalTime } from "@/lib/admin/email/login-alert";
 import { db } from "@/lib/admin/db";
 import { hashToken, randomToken } from "@/lib/admin/crypto";
 import { env } from "@/lib/admin/env";
@@ -33,6 +35,21 @@ export async function portalSignIn(_: PortalState, form: FormData): Promise<Port
   // Same work whether or not the account exists, so the answer time gives nothing away.
   const ok = await verifyPassword(password, t?.passwordHash ?? (await dummyHash()));
   if (!t || !t.passwordHash || !ok || t.status !== "active" || t.expiresAt < new Date()) return { error: "That email and password don't match an active trip page.", email };
+  const h = await headers();
+  const addr = clientIpFrom(h);
+  const ua = h.get("user-agent")?.slice(0, 300) ?? null;
+  const earlier = await db.travellerSession.findMany({ where: { travellerId: t.id }, select: { ipAddress: true, userAgent: true }, orderBy: { createdAt: "desc" }, take: 100 });
+  if (isNewDevice(earlier, addr, ua)) {
+    const vars = { name: t.name.split(" ")[0], when: nepalTime(), device: deviceName(ua), ip: addr };
+    const to = t.email;
+    after(async () => {
+      await sendTemplate("portal-login-alert", to, vars, {
+        details: [["When", `${vars.when} (Nepal time)`], ["Device", vars.device], ["IP address", addr]],
+        buttonHref: `${env().PORTAL_URL.replace(/\/$/, "")}/forgot/`,
+        replyTo: await officeEmail(),
+      }).catch(() => undefined);
+    });
+  }
   await createPortalSession(t.id);
   redirect("/");
 }
@@ -50,8 +67,16 @@ export async function portalSetPassword(_: PortalState, form: FormData): Promise
   const used = await db.travellerToken.updateMany({ where: { id: row.id, usedAt: null }, data: { usedAt: new Date() } });
   if (!used.count) return { error: "This link was already used." };
   await db.travellerSession.updateMany({ where: { travellerId: row.travellerId, revokedAt: null }, data: { revokedAt: new Date() } });
+  const firstTime = !row.traveller.passwordHash;
   await db.traveller.update({ where: { id: row.travellerId }, data: { passwordHash: await hashPassword(password), status: "active" } });
   await createPortalSession(row.travellerId);
+  if (firstTime) {
+    const to = row.traveller.email;
+    const name = row.traveller.name.split(" ")[0];
+    after(async () => {
+      await sendTemplate("portal-welcome", to, { name }, { buttonHref: `${env().PORTAL_URL.replace(/\/$/, "")}/`, replyTo: await officeEmail() }).catch(() => undefined);
+    });
+  }
   redirect("/");
 }
 

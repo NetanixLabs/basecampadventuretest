@@ -12,8 +12,8 @@ import { fill, templateDef } from "@/lib/admin/email/templates";
  * log, so development works with no account. Every send is logged in the
  * admin (Emails → Sent).
  *
- * Automatic emails go out from one of three addresses (bookings@, payments@,
- * noreply@), chosen by the kind of email; staff can pick another of the three
+ * Automatic emails go out from one of four addresses (bookings@, payments@,
+ * noreply@, support@), chosen by the kind of email; staff can pick another
  * when they send one by hand. The office mailbox (info@) is never used to send
  * automatically: replies go to it through Reply-To.
  *
@@ -21,16 +21,35 @@ import { fill, templateDef } from "@/lib/admin/email/templates";
  * ZeptoMail forbid marketing email, and breaking that rule would stop the
  * booking and payment emails too.
  */
-const transports = new Map<string, Transporter>();
+/** One open connection per kind (main, newsletter); replaced when its settings change. */
+const transports = new Map<string, { sig: string; t: Transporter }>();
 async function connect(keys: readonly ["SMTP_HOST" | "NEWSLETTER_SMTP_HOST", "SMTP_PORT" | "NEWSLETTER_SMTP_PORT", "SMTP_USER" | "NEWSLETTER_SMTP_USER", "SMTP_PASS" | "NEWSLETTER_SMTP_PASS"]) {
   const [host, port, user, pass] = await Promise.all(keys.map((k) => cfg(k)));
   if (!host) return null;
   const sig = `${host}|${port}|${user}|${pass}`;
-  let t = transports.get(sig);
+  const open = transports.get(keys[0]);
+  let t = open?.sig === sig ? open.t : undefined;
   if (!t) {
+    open?.t.close();
     const p = Number(port) || 587;
-    t = nodemailer.createTransport({ host, port: p, secure: p === 465, auth: user ? { user, pass } : undefined });
-    transports.set(sig, t);
+    // A few kept-open connections make each send quick; the connection is
+    // always encrypted (TLS 1.2 or newer), never plain text.
+    const local = /^(localhost|127\.|::1)/.test(host);
+    t = nodemailer.createTransport({
+      host,
+      port: p,
+      secure: p === 465,
+      requireTLS: p !== 465 && !local,
+      tls: { minVersion: "TLSv1.2", servername: host },
+      pool: true,
+      maxConnections: 3,
+      maxMessages: 200,
+      connectionTimeout: 15_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 30_000,
+      auth: user ? { user, pass } : undefined,
+    });
+    transports.set(keys[0], { sig, t });
   }
   return t;
 }
@@ -40,22 +59,24 @@ export const SENDERS = [
   { role: "bookings", label: "Bookings", key: "EMAIL_FROM_BOOKINGS", fallback: "Base Camp Adventure <bookings@basecampadventure.com>" },
   { role: "payments", label: "Payments", key: "EMAIL_FROM_PAYMENTS", fallback: "Base Camp Adventure <payments@basecampadventure.com>" },
   { role: "noreply", label: "No-reply", key: "EMAIL_FROM_NOREPLY", fallback: "Base Camp Adventure <noreply@basecampadventure.com>" },
+  { role: "support", label: "Support", key: "EMAIL_FROM_SUPPORT", fallback: "Base Camp Adventure <support@basecampadventure.com>" },
 ] as const;
 export type SenderRole = (typeof SENDERS)[number]["role"];
 export const isSenderRole = (v: unknown): v is SenderRole => SENDERS.some((s) => s.role === v);
 
 const PAYMENT_EMAILS = new Set(["payment-received", "payment-office", "payment-reminder", "payment-reminder-2", "balance-reminder", "receipt-email", "bill-email", "credit-note-email"]);
-const SYSTEM_EMAILS = new Set(["password-reset", "password-changed", "user-invite", "portal-reset", "portal-invite", "portal-group-invite"]);
+const SYSTEM_EMAILS = new Set(["password-reset", "password-changed", "user-invite", "login-alert", "portal-reset", "portal-invite", "portal-group-invite", "portal-login-alert"]);
+const SUPPORT_EMAILS = new Set(["chat-transcript", "portal-message-traveller", "portal-welcome"]);
 /** Which address an email goes out from unless someone chooses another. */
 export function defaultSender(template: string): SenderRole {
   const key = template.replace(/^test:/, "");
-  return PAYMENT_EMAILS.has(key) ? "payments" : SYSTEM_EMAILS.has(key) ? "noreply" : "bookings";
+  return PAYMENT_EMAILS.has(key) ? "payments" : SYSTEM_EMAILS.has(key) ? "noreply" : SUPPORT_EMAILS.has(key) ? "support" : "bookings";
 }
 export async function senderAddress(role: SenderRole) {
   const s = SENDERS.find((x) => x.role === role) ?? SENDERS[0];
   return (await cfg(s.key)) || s.fallback;
 }
-/** The three addresses with their labels, for the "Send from" choices. */
+/** The sender addresses with their labels, for the "Send from" choices. */
 export const senderOptions = () => Promise.all(SENDERS.map(async (s) => ({ role: s.role as SenderRole, label: s.label, address: await senderAddress(s.role) })));
 
 /** Why newsletters can't be sent right now, or null when they can. */
@@ -81,7 +102,7 @@ export async function sendRaw(to: string, subject: string, content: EmailContent
 }
 
 /**
- * Sends finished HTML and logs it. `from` picks one of the three senders
+ * Sends finished HTML and logs it. `from` picks one of the senders
  * (default: by the kind of email); `newsletter` uses the newsletter connection.
  */
 export async function sendHtml(to: string, subject: string, html: string, text: string, template: string, opts: { replyTo?: string; unsubscribeUrl?: string; attachments?: Attachment[]; from?: SenderRole; newsletter?: boolean } = {}) {
@@ -136,7 +157,7 @@ export async function sendTemplate(
   key: string,
   to: string,
   vars: Record<string, string | number | null | undefined>,
-  extra: { details?: [string, string][]; buttonHref?: string; note?: string; replyTo?: string; unsubscribeUrl?: string; attachments?: Attachment[]; from?: SenderRole } = {},
+  extra: { details?: [string, string][]; blocks?: EmailBlock[]; buttonHref?: string; note?: string; replyTo?: string; unsubscribeUrl?: string; attachments?: Attachment[]; from?: SenderRole } = {},
 ) {
   const def = templateDef(key);
   if (!def) throw new Error(`Unknown email template ${key}`);
@@ -144,6 +165,7 @@ export async function sendTemplate(
   if (saved ? !saved.enabled : def.off) return { ok: true, error: null, skipped: true };
   const t = { subject: saved?.subject ?? def.subject, heading: saved?.heading ?? def.heading, body: saved?.body ?? def.body, button: saved?.button ?? def.button };
   const blocks: EmailBlock[] = [{ kind: "text", text: fill(t.body, vars) }];
+  if (extra.blocks?.length) blocks.push(...extra.blocks);
   if (extra.details?.length) blocks.push({ kind: "details", rows: extra.details });
   if (t.button && extra.buttonHref) blocks.push({ kind: "button", label: fill(t.button, vars), href: extra.buttonHref });
   if (extra.note) blocks.push({ kind: "note", text: extra.note });
