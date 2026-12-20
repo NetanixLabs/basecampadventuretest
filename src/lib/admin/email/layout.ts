@@ -21,6 +21,8 @@ const PINE = "#00788a";
 const INK = "#242a2c";
 const MUTED = "#626b70";
 const LINE = "#d8e3e6";
+const DEEP = "#0b3b44";
+const SKY = "#00b2d0";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -33,7 +35,13 @@ function richText(text: string) {
       const lines = para.split("\n");
       const inline = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
       if (lines.every((l) => /^\s*[-•]\s+/.test(l))) {
-        return `<ul style="margin:0 0 16px;padding-left:20px;color:${INK}">${lines.map((l) => `<li style="margin:0 0 6px">${inline(l.replace(/^\s*[-•]\s+/, ""))}</li>`).join("")}</ul>`;
+        // A table, not <ul>, so the ticks and the text line up the same in every email app.
+        return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px">${lines
+          .map(
+            (l) =>
+              `<tr><td width="30" valign="top" style="width:30px;padding:2px 0 10px"><div style="width:20px;height:20px;line-height:20px;border-radius:50%;background:${PINE};color:#ffffff;font-size:12px;font-weight:700;text-align:center">&#10003;</div></td><td valign="top" style="padding:0 0 10px;color:${INK};font-size:15px;line-height:1.6">${inline(l.replace(/^\s*[-•]\s+/, ""))}</td></tr>`,
+          )
+          .join("")}</table>`;
       }
       return `<p style="margin:0 0 16px;color:${INK}">${lines.map(inline).join("<br>")}</p>`;
     })
@@ -84,20 +92,25 @@ function socialRow(base: string) {
 
 export function renderHtml(c: EmailContent, { base = site.url }: { base?: string } = {}): string {
   ensureCompany();
-  const logo = `${base}/brand/logo-512.png`;
+  const logo = `${base}/brand/email/logo-white.png`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>${esc(c.heading)}</title></head>
 <body style="margin:0;padding:0;background:#f3f7f8;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6">
 <span style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(c.preview)}</span>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f7f8"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
-<tr><td style="background:#ffffff;border-radius:18px;padding:28px 32px 36px;border:1px solid ${LINE};border-top:4px solid ${PINE}">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 28px;border-bottom:1px solid ${LINE}"><tr><td align="center" style="padding:0 0 20px"><a href="${site.url}/"><img src="${logo}" width="96" height="96" alt="${esc(site.name)}" style="display:block;border:0;width:96px;height:96px"></a></td></tr></table>
+<tr><td align="center" bgcolor="${DEEP}" style="background:${DEEP};border-radius:18px 18px 0 0;padding:36px 24px 28px">
+<a href="${site.url}/"><img src="${logo}" width="240" height="138" alt="${esc(site.name)}" style="display:block;border:0;width:240px;height:auto;max-width:100%"></a>
+<p style="margin:16px 0 0;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#9fd6df">Treks · Tours · Expeditions in Nepal</p>
+</td></tr>
+<tr><td style="height:4px;line-height:4px;font-size:0;background:${SKY}">&nbsp;</td></tr>
+<tr><td style="background:#ffffff;border-radius:0 0 18px 18px;padding:36px 32px;border:1px solid ${LINE};border-top:0">
 <h1 style="margin:0 0 20px;font-size:24px;line-height:1.25;color:${INK}">${esc(c.heading)}</h1>
 ${c.blocks.map(block).join("\n")}
 <p style="margin:24px 0 0;color:${INK}">Warm regards,<br><strong>The ${esc(site.name)} team</strong></p>
 </td></tr>
 <tr><td align="center" style="padding:24px 8px 0">${socialRow(base)}</td></tr>
 <tr><td align="center" style="padding:16px 8px 24px;font-size:12px;line-height:1.6;color:${MUTED}">
+This email was sent automatically, please don't reply to it. For any questions, write to us at <a href="mailto:${site.email}" style="color:${PINE};font-weight:600">${site.email}</a>.<br><br>
 <strong style="color:${INK}">${esc(site.name)}</strong> · Treks, tours and expeditions in Nepal since ${site.founded}<br>
 ${esc(site.legalName)} · ${esc(site.address.street)}, ${esc(site.address.city)}, Nepal<br>
 <a href="tel:${esc(site.phone)}" style="color:${MUTED}">${esc(site.phone)}</a> · <a href="https://wa.me/${site.whatsapp}" style="color:${MUTED}">WhatsApp ${esc(site.mobile)}</a> · <a href="mailto:${site.email}" style="color:${MUTED}">${site.email}</a><br>
@@ -114,7 +127,7 @@ export function renderText(c: EmailContent): string {
     if (b.kind === "details") lines.push(...b.rows.map(([k, v]) => `${k}: ${v}`), "");
     if (b.kind === "chat") lines.push(...b.lines.map((l) => `[${l.time}] ${l.who}: ${l.text}`), "");
   }
-  lines.push(`Warm regards,`, `The ${site.name} team`, `${site.phone} · ${site.email}`);
+  lines.push(`Warm regards,`, `The ${site.name} team`, `${site.phone} · ${site.email}`, "", `This email was sent automatically, please don't reply to it. For any questions, write to us at ${site.email}.`);
   if (c.unsubscribeUrl) lines.push("", `Unsubscribe: ${c.unsubscribeUrl}`);
   return lines.join("\n");
 }

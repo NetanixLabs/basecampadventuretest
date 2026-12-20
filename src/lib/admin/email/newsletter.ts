@@ -118,7 +118,7 @@ ${n.button && n.buttonUrl ? `<tr><td align="center" style="padding:0 32px 30px">
 ${tripRows}
 <tr><td class="px" style="padding:14px 40px 34px">
 <p style="margin:0;font-size:16px;line-height:26px;color:${INK}">Namaste,<br><strong>${esc(site.contactPerson)}</strong> and the ${esc(site.name)} team</p>
-<p style="margin:6px 0 0;font-size:13px;color:${MUTED}">Reply to this email or WhatsApp us on ${esc(site.mobile)}. A real person answers.</p>
+<p style="margin:6px 0 0;font-size:13px;color:${MUTED}">Write to us at ${esc(site.email)} or WhatsApp us on ${esc(site.mobile)}. A real person answers.</p>
 </td></tr>
 </table></td></tr>
 <tr><td style="padding:20px 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${NIGHT};border-radius:22px"><tr><td align="center" style="padding:26px 24px;font-size:12px;line-height:20px;color:#93a2a7">

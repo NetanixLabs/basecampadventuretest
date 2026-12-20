@@ -93,7 +93,7 @@ export const TEMPLATES: TemplateDef[] = [
     vars: ["name", "reference", "trip", "date"],
     subject: "Confirmed: {{trip}} on {{date}}",
     heading: "Your trip is confirmed, {{name}}!",
-    body: "Everything is set for **{{trip}}** starting **{{date}}**. Our team will meet you at Tribhuvan International Airport.\n\nBefore you travel:\n\n- Check your passport is valid for six months after arrival\n- Arrange travel insurance that covers trekking to your maximum altitude\n- Bring two passport photos for permits\n\nIf you have any questions, simply reply to this email.",
+    body: "Everything is set for **{{trip}}** starting **{{date}}**. Our team will meet you at Tribhuvan International Airport.\n\nBefore you travel:\n\n- Check your passport is valid for six months after arrival\n- Arrange travel insurance that covers trekking to your maximum altitude\n- Bring two passport photos for permits\n\nPlease don't reply to this email. If you have any questions, write to us at info@basecampadventure.com.",
   },
   {
     key: "payment-reminder",
@@ -172,7 +172,7 @@ export const TEMPLATES: TemplateDef[] = [
     vars: ["name", "trip", "date", "balance"],
     subject: "See you next week: {{trip}}",
     heading: "{{name}}, your adventure starts in a week",
-    body: "Everything is ready for **{{trip}}** starting **{{date}}**. Our team will be waiting for you at Tribhuvan International Airport arrivals with a Base Camp Adventure sign.\n\nIf anything changes with your flights, simply reply to this email or WhatsApp us on +977 985 102 9616. Safe travels!",
+    body: "Everything is ready for **{{trip}}** starting **{{date}}**. Our team will be waiting for you at Tribhuvan International Airport arrivals with a Base Camp Adventure sign.\n\nIf anything changes with your flights, email us at info@basecampadventure.com or WhatsApp us on +977 985 102 9616. Safe travels!",
     button: "Open my trip page",
   },
   {
@@ -182,7 +182,7 @@ export const TEMPLATES: TemplateDef[] = [
     vars: ["count"],
     subject: "Your saved Himalayan trips ({{count}})",
     heading: "Here are the trips you saved",
-    body: "Thanks for planning with Base Camp Adventure. Below are the trips you saved, with their length and starting price. Open your list any time with the button, on any device.\n\nQuestions about dates, fitness or a custom version? Just reply to this email.",
+    body: "Thanks for planning with Base Camp Adventure. Below are the trips you saved, with their length and starting price. Open your list any time with the button, on any device.\n\nQuestions about dates, fitness or a custom version? Write to us at info@basecampadventure.com.",
     button: "Open my saved trips",
   },
   {
@@ -192,7 +192,7 @@ export const TEMPLATES: TemplateDef[] = [
     vars: ["count"],
     subject: "Still dreaming of the Himalayas?",
     heading: "Your saved trips are waiting",
-    body: "A few days ago you saved some trips. Seasons fill up quickly, especially spring and autumn, so if one of them caught your eye, now is a good time to ask us about dates.\n\nReply to this email or WhatsApp us on +977 985 102 9616, and a local expert will answer within a few hours.",
+    body: "A few days ago you saved some trips. Seasons fill up quickly, especially spring and autumn, so if one of them caught your eye, now is a good time to ask us about dates.\n\nEmail us at info@basecampadventure.com or WhatsApp us on +977 985 102 9616, and a local expert will answer within a few hours.",
     button: "See my saved trips",
   },
   {
@@ -202,7 +202,7 @@ export const TEMPLATES: TemplateDef[] = [
     vars: ["name", "trip", "date", "balance", "days"],
     subject: "Balance for your {{trip}}: {{balance}}",
     heading: "Namaste {{name}}, your trip is {{days}} days away",
-    body: "Thank you for your deposit for **{{trip}}** starting **{{date}}**. The balance of **{{balance}}** can be paid online at any time before the trip with the button below (card or bank, secure).\n\nIf you have already paid, thank you, please ignore this email. Questions? Simply reply.",
+    body: "Thank you for your deposit for **{{trip}}** starting **{{date}}**. The balance of **{{balance}}** can be paid online at any time before the trip with the button below (card or bank, secure).\n\nIf you have already paid, thank you, please ignore this email. Questions? Write to us at info@basecampadventure.com.",
     button: "Pay the balance",
   },
   {
@@ -212,7 +212,7 @@ export const TEMPLATES: TemplateDef[] = [
     vars: ["name", "trip", "date", "pickup", "guide"],
     subject: "Tomorrow: {{trip}}",
     heading: "{{name}}, your adventure starts tomorrow",
-    body: "Everything is ready for **{{trip}}** on **{{date}}**.\n\n**Pickup:** {{pickup}}\n**Your guide:** {{guide}}\n\nPlease have your passport, permits copies and a small bag for the day ready. If anything changes, reply to this email or WhatsApp us on +977 985 102 9616.",
+    body: "Everything is ready for **{{trip}}** on **{{date}}**.\n\n**Pickup:** {{pickup}}\n**Your guide:** {{guide}}\n\nPlease have your passport, permits copies and a small bag for the day ready. If anything changes, email us at info@basecampadventure.com or WhatsApp us on +977 985 102 9616.",
     button: "Open my trip page",
   },
   {
@@ -242,7 +242,7 @@ export const TEMPLATES: TemplateDef[] = [
     vars: ["name", "number", "total"],
     subject: "Your bill {{number}} from Base Camp Adventure",
     heading: "Namaste {{name}}",
-    body: "Please find your bill **{{number}}** for **{{total}}** attached as a PDF. If you have any questions, simply reply to this email.",
+    body: "Please find your bill **{{number}}** for **{{total}}** attached as a PDF. Please don't reply to this email. If you have any questions, write to us at info@basecampadventure.com.",
     button: "Check this bill",
   },
   {
@@ -272,7 +272,7 @@ export const TEMPLATES: TemplateDef[] = [
     vars: ["name", "reference", "trip", "date", "due", "code", "offer"],
     subject: "Still thinking about {{trip}}?",
     heading: "{{name}}, your place is still open",
-    body: "A few days ago you started booking **{{trip}}** starting **{{date}}**, but the payment of **{{due}}** wasn't completed. Seats on popular dates go quickly, so we wanted to check if we can help: questions about the route, the dates or paying are very welcome, simply reply.\n\n{{offer}}",
+    body: "A few days ago you started booking **{{trip}}** starting **{{date}}**, but the payment of **{{due}}** wasn't completed. Seats on popular dates go quickly, so we wanted to check if we can help: questions about the route, the dates or paying are very welcome at info@basecampadventure.com.\n\n{{offer}}",
     button: "Complete my booking",
   },
   {
@@ -301,8 +301,8 @@ export const TEMPLATES: TemplateDef[] = [
     to: "traveller",
     vars: ["name"],
     subject: "Reset your Base Camp Adventure trip page password",
-    heading: "Reset your password, {{name}}",
-    body: "Someone asked to reset the password for your trip page. If it was you, choose a new password with the button below. The link works for one hour.\n\nIf it wasn't you, ignore this email; nothing changes.",
+    heading: "Reset your trip page password",
+    body: "Namaste {{name}},\n\nWe received a request to reset the password for your Base Camp Adventure trip page. Choose a new one with the button below.\n\nFor your security, the link works only once and expires in one hour.\n\n**Didn't ask for this?** You can safely ignore this email. Your password stays the same.",
     button: "Choose a new password",
   },
   {
@@ -312,7 +312,7 @@ export const TEMPLATES: TemplateDef[] = [
     vars: ["name"],
     subject: "Reset your Base Camp admin password",
     heading: "Reset your password",
-    body: "Hi {{name}}, someone asked to reset the password for your Base Camp Adventure admin account. The link below works once, for 30 minutes.\n\nIf this wasn't you, ignore this email: your password has not changed.",
+    body: "Hi {{name}},\n\nWe received a request to reset the password for your Base Camp Adventure admin account. Choose a new one with the button below.\n\nFor your security, the link works only once and expires in 30 minutes.\n\n**Didn't ask for this?** You can safely ignore this email. Your password stays the same.",
     button: "Choose a new password",
   },
   {
@@ -341,7 +341,7 @@ export const TEMPLATES: TemplateDef[] = [
     vars: ["name", "when", "device", "ip"],
     subject: "New sign-in to your Base Camp admin account",
     heading: "New sign-in to your account",
-    body: "Hi {{name}}, your admin account was just signed in to from a device or network we haven't seen it use before.\n\nIf this was you, there's nothing to do. If it wasn't, reset your password now (every device is signed out when you do) and tell the account owner.",
+    body: "Hi {{name}},\n\nWe noticed a sign-in to your Base Camp Adventure admin account from a device or network it hasn't used before. Here are the details.\n\n**Was this you?** Then you're all set, there's nothing you need to do.\n\n**Don't recognise it?** Reset your password straight away with the button below. This signs every device out of your account. Then let the account owner know.",
     button: "Reset my password",
   },
   {
@@ -349,9 +349,9 @@ export const TEMPLATES: TemplateDef[] = [
     name: "Welcome to the trip page",
     to: "traveller",
     vars: ["name"],
-    subject: "Welcome to your Base Camp Adventure trip page",
-    heading: "Welcome, {{name}}! Your trip page is ready",
-    body: "Your password is set and your private trip page is ready. There you can:\n\n- see your trip, dates and payments\n- add your flight and hotel details\n- upload your passport and travel insurance\n- download your vouchers, receipts and packing list\n- message our team any time\n\nKeep this email: the button below always takes you back to your trip page. If you have any question, just reply to this email.",
+    subject: "Welcome to Base Camp Adventure, your trip page is ready",
+    heading: "Welcome aboard, {{name}}!",
+    body: "Your password is set and your private trip page is ready. It's your companion for the journey ahead, with everything about your trip in one place:\n\n- **Your trip at a glance:** itinerary, dates and payment summary\n- **Travel details:** add your flights and hotel whenever you're ready\n- **Documents:** upload your passport and travel insurance securely\n- **Downloads:** your vouchers, receipts and packing list\n- **Messages:** a direct line to our team, any time\n\nKeep this email: the button below always brings you back to your trip page. Please don't reply to this email. For any questions, write to us at info@basecampadventure.com and our team in Kathmandu will be happy to help.",
     button: "Open my trip page",
   },
   {
@@ -361,7 +361,7 @@ export const TEMPLATES: TemplateDef[] = [
     vars: ["name", "when", "device", "ip"],
     subject: "New sign-in to your Base Camp Adventure trip page",
     heading: "New sign-in to your trip page",
-    body: "Namaste {{name}}, your trip page was just signed in to from a device or network we haven't seen before.\n\nIf this was you, there's nothing to do. If it wasn't, choose a new password straight away with the button below, and let us know by replying to this email.",
+    body: "Namaste {{name}},\n\nWe noticed a sign-in to your Base Camp Adventure trip page from a device or network we haven't seen before. Here are the details.\n\n**Was this you?** Then you're all set, there's nothing you need to do.\n\n**Don't recognise it?** Choose a new password straight away with the button below, and let us know at info@basecampadventure.com so our team can help.",
     button: "Choose a new password",
   },
   {
@@ -371,8 +371,8 @@ export const TEMPLATES: TemplateDef[] = [
     vars: ["name", "date"],
     subject: "Your chat with Base Camp Adventure",
     heading: "Thanks for chatting with us, {{name}}",
-    body: "Here is a copy of your chat with our team on {{date}} (Nepal time), so you have the details to hand.\n\nIf anything is still open, just reply to this email and the same team will pick it up.",
-    button: "Browse our trips",
+    body: "It was lovely talking with you! Here is a copy of your conversation with our team on {{date}} (Nepal time), so you have everything to hand.\n\nHave another question, or ready to start planning? Please don't reply to this email: write to us at info@basecampadventure.com and our team in Kathmandu will get back to you.",
+    button: "Explore our trips",
   },
 ];
 

@@ -15,7 +15,7 @@ export default async function SetPasswordPage({ searchParams }: { searchParams: 
         <PortalSetPassword token={t} />
       ) : (
         <div className="space-y-4">
-          <Alert tone="amber">Links work once and only for a limited time. Reply to our email and we&apos;ll send a new one, or reset your password if you set one before.</Alert>
+          <Alert tone="amber">Links work once and only for a limited time. Write to us at info@basecampadventure.com and we&apos;ll send a new one, or reset your password if you set one before.</Alert>
           <Link href="/forgot/" className="block text-center text-sm font-semibold text-pine hover:underline">Reset my password</Link>
           <Link href="/login/" className="block text-center text-sm font-semibold text-pine hover:underline">← Back to sign in</Link>
         </div>

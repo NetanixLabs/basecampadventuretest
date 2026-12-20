@@ -55,7 +55,7 @@ export async function PortalShell({ name, children }: { name: string; children: 
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">{children}</main>
-      <footer className="mx-auto max-w-5xl px-4 pb-10 text-xs text-muted sm:px-6">Questions? Reply to any of our emails or WhatsApp +977 985 102 9616. Your details are encrypted and deleted after your trip.</footer>
+      <footer className="mx-auto max-w-5xl px-4 pb-10 text-xs text-muted sm:px-6">Questions? Write to info@basecampadventure.com or WhatsApp +977 985 102 9616. Your details are encrypted and deleted after your trip.</footer>
     </>
   );
 }

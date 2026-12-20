@@ -71,7 +71,7 @@ ${para}
 <tr><td>${couponBlock(c, { base, photo: c.photo, bg: BG })}</td></tr>
 <tr><td style="padding:24px 6px 0">
 <p style="margin:0;font-size:16px;line-height:26px;color:${INK}">Namaste,<br><strong>${esc(site.contactPerson)}</strong> and the ${esc(site.name)} team</p>
-<p style="margin:6px 0 0;font-size:13px;color:${MUTED}">Questions? Reply to this email or WhatsApp us on ${esc(site.mobile)}.</p>
+<p style="margin:6px 0 0;font-size:13px;color:${MUTED}">Questions? Write to us at ${esc(site.email)} or WhatsApp us on ${esc(site.mobile)}.</p>
 </td></tr>
 <tr><td align="center" style="padding:28px 6px 0;font-size:12px;line-height:19px;color:${MUTED}">
 ${esc(site.legalName)} · ${esc(site.address.street)}, ${esc(site.address.city)}, Nepal<br>Licensed by Nepal Tourism Board · TAAN ${esc(site.registration.find((r) => r.label === "TAAN")?.value ?? "")} · Since ${site.founded}
