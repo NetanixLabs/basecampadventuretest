@@ -26,7 +26,7 @@ const schema = z.object({
   SMTP_PORT: z.coerce.number().int().default(587),
   SMTP_USER: z.string().default(""),
   SMTP_PASS: z.string().default(""),
-  EMAIL_FROM: z.string().default("Base Camp Adventure <info@basecampadventure.com>"),
+  EMAIL_FROM: z.string().default("Base Camp Adventure <noreply@basecampadventure.com>"),
   /** Where office notifications go (new enquiry, new booking, payment). */
   OFFICE_EMAIL: z.string().default("info@basecampadventure.com"),
   /** Public address of the traveller portal, used in emailed links. */

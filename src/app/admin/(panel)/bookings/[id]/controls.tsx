@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { Card, inputClass } from "@/components/admin/ui";
 import { emailTraveller, recordPayment, setPaymentLink, updateBooking } from "../../sales-actions";
 import type { BookingStatus } from "@/generated/prisma/browser";
+import { SenderSelect, type SenderRole } from "@/components/admin/sender-select";
 
 const STATUSES: { v: BookingStatus; l: string }[] = [
   { v: "requested", l: "Requested" }, { v: "awaiting_payment", l: "Awaiting payment" }, { v: "deposit_paid", l: "Deposit paid" }, { v: "paid", l: "Paid in full" },
@@ -17,6 +18,7 @@ export function BookingControls({ id, status: s0, notes: n0, paymentUrl: u0, bal
   const [url, setUrl] = useState(u0);
   const [amount, setAmount] = useState(balance ? String(balance) : "");
   const [note, setNote] = useState("");
+  const [from, setFrom] = useState<SenderRole | "">("");
   const [msg, setMsg] = useState("");
   const [pending, start] = useTransition();
   const run = (fn: () => Promise<{ ok: boolean; message?: string; error?: string }>, ask?: string) => start(async () => {
@@ -30,10 +32,11 @@ export function BookingControls({ id, status: s0, notes: n0, paymentUrl: u0, bal
       {msg ? <p role="status" className="rounded-xl bg-pine/8 px-4 py-2.5 text-sm text-pine">{msg}</p> : null}
       <Card title="Email the traveller" info="Each button sends a branded email to the lead traveller straight away. Send confirmation also marks the booking Confirmed. Change the wording under Email templates.">
         <div className="grid gap-2">
-          <button className={btn} disabled={pending} onClick={() => run(() => emailTraveller(id, "booking-confirmed"), "Send the booking confirmation and mark the booking confirmed?")}>Send confirmation</button>
-          <button className={btn} disabled={pending} onClick={() => run(() => emailTraveller(id, "payment-reminder"), "Send a payment reminder with the payment link?")}>Send payment reminder</button>
-          <button className={btn} disabled={pending} onClick={() => run(() => emailTraveller(id, "booking-received"), "Resend the booking email with the payment link?")}>Resend payment link</button>
-          <button className={btn} disabled={pending} onClick={() => run(() => emailTraveller(id, "review-request"), "Ask for a review? (After the trip.)")}>Ask for a review</button>
+          <SenderSelect value={from} onChange={setFrom} usual="bookings@ or payments@" id="booking-send-from" />
+          <button className={btn} disabled={pending} onClick={() => run(() => emailTraveller(id, "booking-confirmed", from || undefined), "Send the booking confirmation and mark the booking confirmed?")}>Send confirmation</button>
+          <button className={btn} disabled={pending} onClick={() => run(() => emailTraveller(id, "payment-reminder", from || undefined), "Send a payment reminder with the payment link?")}>Send payment reminder</button>
+          <button className={btn} disabled={pending} onClick={() => run(() => emailTraveller(id, "booking-received", from || undefined), "Resend the booking email with the payment link?")}>Resend payment link</button>
+          <button className={btn} disabled={pending} onClick={() => run(() => emailTraveller(id, "review-request", from || undefined), "Ask for a review? (After the trip.)")}>Ask for a review</button>
         </div>
       </Card>
       <Card title="Status & notes">

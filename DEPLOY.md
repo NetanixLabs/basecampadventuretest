@@ -56,8 +56,9 @@ nano /srv/basecamp/.env
 | Setting | What to put |
 | --- | --- |
 | `SEED_OWNER_EMAIL`, `SEED_OWNER_NAME` | The first admin account (you) |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Your email service. Google Workspace: smtp.gmail.com, 587, the mailbox and an app password |
-| `EMAIL_FROM` | e.g. `Base Camp Adventure <info@basecampadventure.com>` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Booking, payment and sign-in emails. Zoho ZeptoMail: smtp.zeptomail.com, 587, user `emailapikey`, password = Send Mail token |
+| `EMAIL_FROM_BOOKINGS`, `EMAIL_FROM_PAYMENTS`, `EMAIL_FROM_NOREPLY` | The three sending addresses (bookings@, payments@, noreply@), each verified in ZeptoMail. info@ is never used to send |
+| `NEWSLETTER_SMTP_*`, `NEWSLETTER_FROM` | A separate connection for newsletters (ZeptoMail forbids marketing email), e.g. Brevo |
 | `OFFICE_EMAIL` | Where enquiry, booking and payment alerts go |
 | `WETRAVEL_API_KEY`, `WETRAVEL_ENV=production` | From WeTravel → Profile → API |
 | `WETRAVEL_WEBHOOK_SECRET` | See step 5 |

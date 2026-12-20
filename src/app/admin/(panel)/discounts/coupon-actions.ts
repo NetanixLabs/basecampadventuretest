@@ -4,7 +4,7 @@ import { z } from "zod";
 import { audit } from "@/lib/admin/audit";
 import { couponFor } from "@/lib/admin/email/coupon-data";
 import { couponText, renderCouponEmail } from "@/lib/admin/email/coupon";
-import { officeEmail, sendHtml } from "@/lib/admin/email/send";
+import { isSenderRole, officeEmail, sendHtml } from "@/lib/admin/email/send";
 import { Denied, assertUser } from "@/lib/admin/guards";
 
 const schema = z.object({
@@ -32,7 +32,7 @@ export async function previewCoupon(input: unknown): Promise<string> {
   return "error" in r ? "" : r.html;
 }
 
-export async function sendCoupon(input: unknown, test: boolean): Promise<{ ok: boolean; message: string }> {
+export async function sendCoupon(input: unknown, test: boolean, from?: string): Promise<{ ok: boolean; message: string }> {
   try {
     const { user } = await assertUser("sales");
     const r = await build(input);
@@ -40,7 +40,7 @@ export async function sendCoupon(input: unknown, test: boolean): Promise<{ ok: b
     const to = test ? user.email : r.input.email;
     if (!to) return { ok: false, message: "Enter the traveller's email." };
     const subject = `${test ? "[Test] " : ""}${r.data.name ? `${r.data.name}, your` : "Your"} ${r.data.amount.toLowerCase()} Base Camp Adventure voucher`;
-    const s = await sendHtml(to, subject, r.html, r.text, "coupon", { replyTo: (await officeEmail()) });
+    const s = await sendHtml(to, subject, r.html, r.text, "coupon", { replyTo: (await officeEmail()), from: isSenderRole(from) ? from : undefined });
     if (!test) await audit(user.id, "coupon.send", "discount", null, `${r.data.code} → ${to}`);
     return s.ok ? { ok: true, message: `Voucher sent to ${to}.` } : { ok: false, message: s.error ?? "Send failed" };
   } catch (e) {

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { audit } from "@/lib/admin/audit";
 import { db } from "@/lib/admin/db";
-import { officeEmail, sendTemplate } from "@/lib/admin/email/send";
+import { officeEmail, sendTemplate, isSenderRole } from "@/lib/admin/email/send";
 import { Denied, assertUser } from "@/lib/admin/guards";
 import type { BookingStatus, EnquiryStatus } from "@/generated/prisma/client";
 
@@ -61,7 +61,7 @@ export async function recordPayment(id: string, amount: number, note: string): P
 const EMAILS = ["booking-confirmed", "payment-reminder", "review-request", "booking-received"] as const;
 
 /** Sends one of the booking emails to the lead traveller, now. */
-export async function emailTraveller(id: string, template: (typeof EMAILS)[number]): Promise<R> {
+export async function emailTraveller(id: string, template: (typeof EMAILS)[number], from?: string): Promise<R> {
   try {
     const { user } = await assertUser("sales");
     if (!EMAILS.includes(template)) throw new Error("!Unknown email.");
@@ -81,6 +81,7 @@ export async function emailTraveller(id: string, template: (typeof EMAILS)[numbe
     const r = await sendTemplate(template, b.leadEmail, vars, {
       buttonHref: template === "review-request" ? reviewLink : template === "booking-confirmed" ? `${site}/trip/${b.tripSlug}/` : b.paymentUrl ?? undefined,
       replyTo: (await officeEmail()),
+      from: isSenderRole(from) ? from : undefined,
     });
     if (!r.ok) throw new Error(`!The email couldn't be sent: ${r.error}`);
     if (template === "booking-confirmed") await db.booking.update({ where: { id }, data: { status: "confirmed" } });

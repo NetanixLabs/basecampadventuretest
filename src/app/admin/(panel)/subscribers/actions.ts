@@ -7,7 +7,7 @@ import { audit } from "@/lib/admin/audit";
 import { db } from "@/lib/admin/db";
 import { couponFor } from "@/lib/admin/email/coupon-data";
 import { newsletterText, renderNewsletter, type Newsletter, type NewsletterTrip } from "@/lib/admin/email/newsletter";
-import { officeEmail, sendHtml } from "@/lib/admin/email/send";
+import { newsletterBlocked, officeEmail, sendHtml } from "@/lib/admin/email/send";
 import { Denied, assertUser } from "@/lib/admin/guards";
 
 const schema = z.object({
@@ -75,9 +75,11 @@ export async function sendCampaign(input: unknown, test: boolean): Promise<{ ok:
     if (test) {
       const r = await build(input, `${site()}/api/newsletter/unsubscribe/?t=test`);
       if ("error" in r) return { ok: false, error: r.error };
-      const s = await sendHtml(user.email, `[Test] ${r.c.subject}`, renderNewsletter(r.n), newsletterText(r.n), "campaign-test");
+      const s = await sendHtml(user.email, `[Test] ${r.c.subject}`, renderNewsletter(r.n), newsletterText(r.n), "campaign-test", { newsletter: true });
       return s.ok ? { ok: true, message: `Test sent to ${user.email}.` } : { ok: false, error: s.error ?? "Send failed" };
     }
+    const blocked = await newsletterBlocked();
+    if (blocked) return { ok: false, error: blocked };
     const subs = await db.subscriber.findMany({ where: { status: "subscribed" }, select: { email: true, token: true } });
     if (!subs.length) return { ok: false, error: "There are no subscribers yet." };
     const first = await build(input, "");
@@ -89,7 +91,7 @@ export async function sendCampaign(input: unknown, test: boolean): Promise<{ ok:
     let sent = 0;
     for (const s of subs) {
       const n = { ...first.n, unsubscribeUrl: `${site()}/api/newsletter/unsubscribe/?t=${s.token}` };
-      const r = await sendHtml(s.email, c.subject, renderNewsletter(n), newsletterText(n), `campaign:${campaign.id}`, { replyTo: (await officeEmail()), unsubscribeUrl: n.unsubscribeUrl });
+      const r = await sendHtml(s.email, c.subject, renderNewsletter(n), newsletterText(n), `campaign:${campaign.id}`, { replyTo: (await officeEmail()), unsubscribeUrl: n.unsubscribeUrl, newsletter: true });
       if (r.ok) sent++;
       await new Promise((res) => setTimeout(res, 120)); // gentle on the mail server
     }

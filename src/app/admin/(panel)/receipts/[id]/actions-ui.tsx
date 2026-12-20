@@ -6,10 +6,12 @@ import { useState, useTransition } from "react";
 import { Card, inputClass, Label } from "@/components/admin/ui";
 import { creditNote, emailReceipt, voidReceipt } from "../actions";
 import { useStepUp } from "@/components/admin/step-up";
+import { SenderSelect, type SenderRole } from "@/components/admin/sender-select";
 
 export function ReceiptActions({ id, hasEmail, voided, refundable, currency, linked, paidVia, kindName }: { id: string; hasEmail: boolean; voided: boolean; refundable: number; currency: string; linked: boolean; paidVia: string; kindName: string }) {
   const router = useRouter();
   const [msg, setMsg] = useState("");
+  const [from, setFrom] = useState<SenderRole | "">("");
   const [pending, start] = useTransition();
   const stepUp = useStepUp();
   const [cn, setCn] = useState({ amount: refundable ? String(refundable) : "", reason: "", method: paidVia, recordRefund: linked, email: hasEmail });
@@ -20,7 +22,8 @@ export function ReceiptActions({ id, hasEmail, voided, refundable, currency, lin
       <Card title="Actions">
         <div className="grid gap-2">
           <a href={`/api/receipts/${id}/`} target="_blank" rel="noopener" className="w-full rounded-full bg-pine px-4 py-2.5 text-center text-sm font-semibold text-white">Open PDF</a>
-          <button className={btn} disabled={pending || !hasEmail || voided} onClick={() => start(async () => { if (await askDialog({ title: "Email the PDF to the customer?", confirm: "Send email" })) setMsg((await emailReceipt(id)).message); })}>Email to the customer</button>
+          {hasEmail && !voided ? <SenderSelect value={from} onChange={setFrom} usual="payments@" id="receipt-send-from" /> : null}
+          <button className={btn} disabled={pending || !hasEmail || voided} onClick={() => start(async () => { if (await askDialog({ title: "Email the PDF to the customer?", confirm: "Send email" })) setMsg((await emailReceipt(id, from || undefined)).message); })}>Email to the customer</button>
           {!voided ? <button className={`${btn} text-red-700`} disabled={pending} onClick={async () => { const reason = await askText({ title: `Cancel this ${kindName.toLowerCase()}?`, body: "It stays in the records, marked as cancelled, and its QR check shows Cancelled.", label: "Reason (kept in the records)", placeholder: "e.g. Issued twice by mistake", confirm: "Continue", danger: true }); if (reason) start(async () => { if (!(await stepUp({ purpose: "money", title: `Cancel this ${kindName.toLowerCase()}`, detail: <>Reason: “{reason}”. Cannot be undone.</>, action: `Cancel ${kindName.toLowerCase()}`, danger: true }))) return; setMsg((await voidReceipt(id, reason)).message); router.refresh(); }); }}>Cancel this {kindName.toLowerCase()}</button> : null}
         </div>
       </Card>

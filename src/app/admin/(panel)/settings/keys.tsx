@@ -36,14 +36,27 @@ const GROUPS: { title: string; info: string; keys: { k: ConfigKey; l: string; se
   },
   {
     title: "Email sending (SMTP)",
-    info: "Your email provider's SMTP details. Google Workspace: smtp.gmail.com, port 587, the mailbox address and an app password. Zoho: smtp.zoho.com, port 465.",
+    info: "Booking, payment and sign-in emails. Zoho ZeptoMail: server smtp.zeptomail.com, port 587, username emailapikey, and the Send Mail token from ZeptoMail → Mail Agents → SMTP as the password. Each sender address below must be added and verified in ZeptoMail first.",
     keys: [
-      { k: "SMTP_HOST", l: "Server", placeholder: "smtp.gmail.com" },
+      { k: "SMTP_HOST", l: "Server", placeholder: "smtp.zeptomail.com" },
       { k: "SMTP_PORT", l: "Port", placeholder: "587" },
-      { k: "SMTP_USER", l: "Username", placeholder: "info@basecampadventure.com" },
-      { k: "SMTP_PASS", l: "Password / app password", secret: true },
-      { k: "EMAIL_FROM", l: "Send emails from", placeholder: "Base Camp Adventure <info@basecampadventure.com>" },
-      { k: "OFFICE_EMAIL", l: "Office alerts go to", placeholder: "info@basecampadventure.com", info: "New enquiries, bookings and payments are emailed here." },
+      { k: "SMTP_USER", l: "Username", placeholder: "emailapikey" },
+      { k: "SMTP_PASS", l: "Password / Send Mail token", secret: true },
+      { k: "EMAIL_FROM_BOOKINGS", l: "Bookings sender", placeholder: "Base Camp Adventure <bookings@basecampadventure.com>", info: "Enquiries, booking emails, trip reminders, reviews and vouchers." },
+      { k: "EMAIL_FROM_PAYMENTS", l: "Payments sender", placeholder: "Base Camp Adventure <payments@basecampadventure.com>", info: "Payment confirmations and reminders, receipts, bills and credit notes." },
+      { k: "EMAIL_FROM_NOREPLY", l: "No-reply sender", placeholder: "Base Camp Adventure <noreply@basecampadventure.com>", info: "Password resets, sign-in and invitation emails." },
+      { k: "OFFICE_EMAIL", l: "Office alerts and replies go to", placeholder: "info@basecampadventure.com", info: "New enquiries, bookings and payments are emailed here, and customers' replies to any email come here too." },
+    ],
+  },
+  {
+    title: "Newsletter sending (separate)",
+    info: "Newsletters use their own connection, because ZeptoMail allows booking and payment emails only. Use a service that allows newsletters, e.g. Brevo (free: 300 emails a day; smtp-relay.brevo.com, port 587) or a Google Workspace mailbox (smtp.gmail.com, port 587, app password). Until this is set, newsletters can't be sent while ZeptoMail is the connection above.",
+    keys: [
+      { k: "NEWSLETTER_SMTP_HOST", l: "Server", placeholder: "smtp-relay.brevo.com" },
+      { k: "NEWSLETTER_SMTP_PORT", l: "Port", placeholder: "587" },
+      { k: "NEWSLETTER_SMTP_USER", l: "Username" },
+      { k: "NEWSLETTER_SMTP_PASS", l: "Password / key", secret: true },
+      { k: "NEWSLETTER_FROM", l: "Newsletter sender", placeholder: "Base Camp Adventure <news@basecampadventure.com>" },
     ],
   },
 ];

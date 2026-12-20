@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { audit } from "@/lib/admin/audit";
 import { db } from "@/lib/admin/db";
-import { officeEmail, sendTemplate } from "@/lib/admin/email/send";
+import { officeEmail, sendTemplate, isSenderRole } from "@/lib/admin/email/send";
 import { Denied, assertUser } from "@/lib/admin/guards";
 import { createReceipt, issueCreditNote, pdfFor, receiptForPayment, verifyUrl } from "@/lib/server/receipts";
 import { receiptFileName } from "@/lib/server/receipt-pdf";
@@ -68,7 +68,7 @@ export async function voidReceipt(id: string, reason: string): Promise<R> {
   }
 }
 
-export async function emailReceipt(id: string): Promise<R> {
+export async function emailReceipt(id: string, from?: string): Promise<R> {
   try {
     const { user } = await assertUser("receipts");
     const r = await db.receipt.findUnique({ where: { id } });
@@ -79,7 +79,7 @@ export async function emailReceipt(id: string): Promise<R> {
     const pdf = await pdfFor(r);
     const total = `${r.currency} ${Number(r.total).toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
     const against = r.creditForId ? (await db.receipt.findUnique({ where: { id: r.creditForId }, select: { number: true } }))?.number ?? "" : "";
-    const sent = await sendTemplate(r.kind === "bill" ? "bill-email" : r.kind === "credit" ? "credit-note-email" : "receipt-email", r.customerEmail, { name: r.customerName.split(" ")[0], number: r.number, total, receipt: against }, { buttonHref: url, replyTo: await officeEmail(), attachments: [{ filename: receiptFileName(r), content: pdf, contentType: "application/pdf" }] });
+    const sent = await sendTemplate(r.kind === "bill" ? "bill-email" : r.kind === "credit" ? "credit-note-email" : "receipt-email", r.customerEmail, { name: r.customerName.split(" ")[0], number: r.number, total, receipt: against }, { buttonHref: url, replyTo: await officeEmail(), attachments: [{ filename: receiptFileName(r), content: pdf, contentType: "application/pdf" }], from: isSenderRole(from) ? from : undefined });
     if (!sent.ok) return { ok: false, message: `The email couldn't be sent: ${sent.error}` };
     await audit(user.id, "receipt.email", "receipt", id, r.customerEmail);
     return { ok: true, message: `Sent to ${r.customerEmail}.` };

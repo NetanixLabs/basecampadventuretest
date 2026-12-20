@@ -4,7 +4,7 @@ import { assertStepUp } from "@/lib/admin/step-up";
 
 import { audit } from "@/lib/admin/audit";
 import { CONFIG_KEYS, saveConfig, type ConfigKey } from "@/lib/admin/config";
-import { sendRaw } from "@/lib/admin/email/send";
+import { newsletterBlocked, senderOptions, sendRaw } from "@/lib/admin/email/send";
 import { Denied, assertUser } from "@/lib/admin/guards";
 
 export async function saveKeys(values: Partial<Record<ConfigKey, string | null>>): Promise<{ ok: boolean; message: string }> {
@@ -47,8 +47,15 @@ export async function saveKeys(values: Partial<Record<ConfigKey, string | null>>
 export async function testEmail(): Promise<{ ok: boolean; message: string }> {
   try {
     const { user } = await assertUser("settings");
-    const r = await sendRaw(user.email, "Base Camp admin: email is working", { preview: "Your email settings work.", heading: "Email is working", blocks: [{ kind: "text", text: "This test came from the Base Camp Adventure admin. Booking, enquiry and newsletter emails will be sent the same way." }] }, "settings-test");
-    return r.ok ? { ok: true, message: `Sent to ${user.email}. Check your inbox (and spam folder).` } : { ok: false, message: `Sending failed: ${r.error}` };
+    // One test from each sender: ZeptoMail refuses an address that isn't verified yet.
+    const results = [];
+    for (const s of await senderOptions()) {
+      const r = await sendRaw(user.email, `Base Camp admin: ${s.label} sender works`, { preview: `Sent from ${s.address}.`, heading: `${s.label} sender works`, blocks: [{ kind: "text", text: `This test was sent from ${s.address}. Customers' replies go to the office inbox.` }] }, "settings-test", undefined, undefined, s.role);
+      results.push(r.ok ? `${s.label}: sent` : `${s.label}: failed (${r.error})`);
+    }
+    const blocked = await newsletterBlocked();
+    const ok = results.every((x) => x.endsWith("sent"));
+    return { ok, message: `${results.join(" · ")}. ${ok ? `Check ${user.email} (and the spam folder).` : ""}${blocked ? " Newsletter: not set up yet." : ""}`.trim() };
   } catch (e) {
     return { ok: false, message: e instanceof Denied ? e.message : "Couldn't send." };
   }
