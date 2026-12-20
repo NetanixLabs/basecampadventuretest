@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   BarChart3, BookOpen, CalendarCheck, FileText, Film, Image as ImageIcon, Inbox, LayoutDashboard, LogOut, Mail, MapPinned, Menu,
-  Mountain, Percent, Search, Settings, Shield, Sparkles, Star, Tag, Users, Waypoints, X, Receipt, Contact, Compass, Handshake, LineChart, HardHat,
+  Mountain, Percent, Search, Settings, Shield, Sparkles, Star, Tag, Users, Waypoints, X, Receipt, Contact, Compass, Handshake, LineChart, HardHat, Send,
   CalendarRange, Link2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -13,7 +13,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 
 const ROLE_LABEL: Record<string, string> = { owner: "Main admin (owner)", admin: "Main admin", editor: "Editor", sales: "Sales & operations" };
 
-const ICONS = { BarChart3, BookOpen, CalendarCheck, FileText, Film, ImageIcon, Inbox, LayoutDashboard, Mail, MapPinned, Mountain, Percent, Search, Settings, Shield, Sparkles, Star, Tag, Users, Waypoints, Receipt, Contact, Compass, Handshake, LineChart, HardHat, CalendarRange, Link2 } as const;
+const ICONS = { BarChart3, BookOpen, CalendarCheck, FileText, Film, ImageIcon, Inbox, LayoutDashboard, Mail, MapPinned, Mountain, Percent, Search, Settings, Shield, Sparkles, Star, Tag, Users, Waypoints, Receipt, Contact, Compass, Handshake, LineChart, HardHat, CalendarRange, Link2, Send } as const;
 export type IconName = keyof typeof ICONS;
 export type NavGroup = { label: string; items: { href: string; label: string; icon: IconName; badge?: number }[] };
 
@@ -26,7 +26,10 @@ export function AdminNav({ groups, user, signOut }: { groups: NavGroup[]; user: 
     document.documentElement.toggleAttribute("data-full-edit", editing);
     return () => document.documentElement.removeAttribute("data-full-edit");
   }, [editing]);
-  const active = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
+  const under = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
+  // The most specific item wins: on /emails/compose only "Write an email" is lit, not "Email templates".
+  const hrefs = groups.flatMap((g) => g.items.map((i) => i.href));
+  const active = (href: string) => under(href) && !hrefs.some((h) => h !== href && h.startsWith(`${href}/`) && under(h));
 
   const body = (
     <div className="flex h-full flex-col">

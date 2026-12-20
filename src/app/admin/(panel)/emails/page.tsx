@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Badge, Card, PageHeader, Table, when } from "@/components/admin/ui";
+import { Badge, ButtonLink, Card, PageHeader, Table, when } from "@/components/admin/ui";
 import { db } from "@/lib/admin/db";
 import { TEMPLATES } from "@/lib/admin/email/templates";
 import { cfg } from "@/lib/admin/config";
@@ -12,7 +12,7 @@ export default async function Emails() {
   const [saved, log, smtp] = await Promise.all([db.emailTemplate.findMany(), db.emailLog.findMany({ orderBy: { createdAt: "desc" }, take: 30 }), cfg("SMTP_HOST").then(Boolean)]);
   return (
     <>
-      <PageHeader title="Email templates" description="Automatic emails to travellers, the office and the team." info="Open a template to change its subject, heading, text and button. The branded design, booking details and links are added automatically, so every email looks the same. Use Send me a test to check it in your inbox. Restore original brings back the starting wording." />
+      <PageHeader title="Email templates" description="Automatic emails to travellers, the office and the team." actions={<ButtonLink href="/emails/compose">Write an email</ButtonLink>} info="Open a template to change its subject, heading, text and button. The branded design, booking details and links are added automatically, so every email looks the same. Use Send me a test to check it in your inbox. Restore original brings back the starting wording." />
       {!smtp ? <p className="mb-6 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">Email sending is not connected on this server. Add the SMTP settings in the server's .env file (see DEPLOY.md) to start sending.</p> : null}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {TEMPLATES.map((t) => {

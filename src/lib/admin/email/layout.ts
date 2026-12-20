@@ -15,7 +15,14 @@ export type EmailBlock =
   /** A conversation, e.g. a live chat transcript. `team` lines are shaded. */
   | { kind: "chat"; lines: { who: string; time: string; text: string; team: boolean }[] };
 
-export type EmailContent = { preview: string; heading: string; blocks: EmailBlock[]; unsubscribeUrl?: string };
+export type EmailContent = {
+  preview: string;
+  heading: string;
+  blocks: EmailBlock[];
+  unsubscribeUrl?: string;
+  /** Written by a person (Emails → Write an email): signed by them, without the "sent automatically" line. */
+  signedBy?: string;
+};
 
 const PINE = "#00788a";
 const INK = "#242a2c";
@@ -98,19 +105,21 @@ export function renderHtml(c: EmailContent, { base = site.url }: { base?: string
 <span style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(c.preview)}</span>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f7f8"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
-<tr><td align="center" bgcolor="${DEEP}" style="background:${DEEP};border-radius:18px 18px 0 0;padding:36px 24px 28px">
-<a href="${site.url}/"><img src="${logo}" width="240" height="138" alt="${esc(site.name)}" style="display:block;border:0;width:240px;height:auto;max-width:100%"></a>
-<p style="margin:16px 0 0;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#9fd6df">Treks · Tours · Expeditions in Nepal</p>
+<tr><td align="center" bgcolor="${DEEP}" style="background:${DEEP};border-radius:18px 18px 0 0;padding:30px 24px 24px">
+<a href="${site.url}/"><img src="${logo}" width="190" height="109" alt="${esc(site.name)}" style="display:block;border:0;width:190px;height:auto;max-width:100%"></a>
+<p style="margin:14px 0 0;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:#9fd6df">Treks · Tours · Expeditions in Nepal</p>
 </td></tr>
 <tr><td style="height:4px;line-height:4px;font-size:0;background:${SKY}">&nbsp;</td></tr>
-<tr><td style="background:#ffffff;border-radius:0 0 18px 18px;padding:36px 32px;border:1px solid ${LINE};border-top:0">
-<h1 style="margin:0 0 20px;font-size:24px;line-height:1.25;color:${INK}">${esc(c.heading)}</h1>
+<tr><td style="background:#ffffff;border-radius:0 0 18px 18px;padding:36px 36px 32px;border:1px solid ${LINE};border-top:0">
+<h1 style="margin:0 0 20px;font-size:25px;line-height:1.25;font-weight:800;color:${INK}">${esc(c.heading)}</h1>
 ${c.blocks.map(block).join("\n")}
-<p style="margin:24px 0 0;color:${INK}">Warm regards,<br><strong>The ${esc(site.name)} team</strong></p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:28px 0 0;border-top:1px solid ${LINE}"><tr><td style="padding:20px 0 0;color:${INK}">
+Warm regards,<br><strong style="font-size:16px">${esc(c.signedBy || `The ${site.name} team`)}</strong>${c.signedBy ? `<br><span style="font-size:13px;color:${MUTED}">${esc(site.name)}, Kathmandu</span>` : ""}
+</td></tr></table>
 </td></tr>
 <tr><td align="center" style="padding:24px 8px 0">${socialRow(base)}</td></tr>
 <tr><td align="center" style="padding:16px 8px 24px;font-size:12px;line-height:1.6;color:${MUTED}">
-This email was sent automatically, please don't reply to it. For any questions, write to us at <a href="mailto:${site.email}" style="color:${PINE};font-weight:600">${site.email}</a>.<br><br>
+${c.signedBy ? `Questions? Write to us at <a href="mailto:${site.email}" style="color:${PINE};font-weight:600">${site.email}</a> or WhatsApp us on ${esc(site.mobile)}.` : `This email was sent automatically, please don't reply to it. For any questions, write to us at <a href="mailto:${site.email}" style="color:${PINE};font-weight:600">${site.email}</a>.`}<br><br>
 <strong style="color:${INK}">${esc(site.name)}</strong> · Treks, tours and expeditions in Nepal since ${site.founded}<br>
 ${esc(site.legalName)} · ${esc(site.address.street)}, ${esc(site.address.city)}, Nepal<br>
 <a href="tel:${esc(site.phone)}" style="color:${MUTED}">${esc(site.phone)}</a> · <a href="https://wa.me/${site.whatsapp}" style="color:${MUTED}">WhatsApp ${esc(site.mobile)}</a> · <a href="mailto:${site.email}" style="color:${MUTED}">${site.email}</a><br>
@@ -127,7 +136,7 @@ export function renderText(c: EmailContent): string {
     if (b.kind === "details") lines.push(...b.rows.map(([k, v]) => `${k}: ${v}`), "");
     if (b.kind === "chat") lines.push(...b.lines.map((l) => `[${l.time}] ${l.who}: ${l.text}`), "");
   }
-  lines.push(`Warm regards,`, `The ${site.name} team`, `${site.phone} · ${site.email}`, "", `This email was sent automatically, please don't reply to it. For any questions, write to us at ${site.email}.`);
+  lines.push(`Warm regards,`, c.signedBy || `The ${site.name} team`, `${site.phone} · ${site.email}`, "", c.signedBy ? `Questions? Write to us at ${site.email}.` : `This email was sent automatically, please don't reply to it. For any questions, write to us at ${site.email}.`);
   if (c.unsubscribeUrl) lines.push("", `Unsubscribe: ${c.unsubscribeUrl}`);
   return lines.join("\n");
 }
