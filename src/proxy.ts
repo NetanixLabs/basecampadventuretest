@@ -89,7 +89,10 @@ export function proxy(req: NextRequest) {
   } else {
     const url = req.nextUrl.clone();
     url.pathname = `/${app}${pathname === "/" ? "" : pathname}`;
-    res = NextResponse.rewrite(url);
+    // The address as the person opened it, so sign-in can bring them back to it.
+    const headers = new Headers(req.headers);
+    headers.set("x-bca-path", `${pathname}${req.nextUrl.search}`.slice(0, 500));
+    res = NextResponse.rewrite(url, { request: { headers } });
   }
 
   res.headers.set("X-Robots-Tag", "noindex, nofollow");

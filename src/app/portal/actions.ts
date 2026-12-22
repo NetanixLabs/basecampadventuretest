@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
+import { safeNext } from "@/lib/next-path";
 import { deviceName, isNewDevice, nepalTime } from "@/lib/admin/email/login-alert";
 import { db } from "@/lib/admin/db";
 import { hashToken, randomToken } from "@/lib/admin/crypto";
@@ -51,7 +52,7 @@ export async function portalSignIn(_: PortalState, form: FormData): Promise<Port
     });
   }
   await createPortalSession(t.id);
-  redirect("/");
+  redirect(safeNext(form.get("next")) || "/");
 }
 
 export async function portalSetPassword(_: PortalState, form: FormData): Promise<PortalState> {

@@ -3,6 +3,7 @@ import { db } from "@/lib/admin/db";
 import { clientIpFrom } from "@/lib/ip";
 import { rateLimited } from "@/lib/server/store";
 import { startHblPayment } from "@/lib/server/gateway";
+import { isWetravelUrl } from "@/lib/server/wetravel";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +27,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ ref: str
       return NextResponse.redirect(new URL(`/pay/return/?error=${ref}`, req.url), 303);
     }
   }
-  if (b.paymentUrl && /^https:\/\/([a-z0-9-]+\.)*wetravel\.com\//.test(b.paymentUrl)) return NextResponse.redirect(b.paymentUrl, 303);
+  if (isWetravelUrl(b.paymentUrl)) return NextResponse.redirect(b.paymentUrl, 303);
   return NextResponse.redirect(home, 303);
 }

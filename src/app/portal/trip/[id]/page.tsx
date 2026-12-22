@@ -30,9 +30,10 @@ const d = (x: Date) => x.toLocaleDateString("en-GB", { weekday: "short", day: "n
 
 export default async function TripPage({ params }: { params: Promise<{ id: string }> }) {
   if (!(await features()).portal.enabled) redirect("/login/");
-  const t = await getTraveller();
-  if (!t) redirect("/login/");
   const { id } = await params;
+  const t = await getTraveller();
+  // After signing in, come straight back to this trip (e.g. from a "new message" email).
+  if (!t) redirect(`/login/?next=${encodeURIComponent(`/trip/${encodeURIComponent(id)}/`)}`);
   const b = await ownBooking(t.id, id);
   if (!b) notFound();
   const trip = getTrip(b.tripSlug);

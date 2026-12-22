@@ -7,6 +7,7 @@ import { db } from "@/lib/admin/db";
 import { officeEmail, sendTemplate, isSenderRole } from "@/lib/admin/email/send";
 import { Denied, assertUser } from "@/lib/admin/guards";
 import type { BookingStatus, EnquiryStatus } from "@/generated/prisma/client";
+import { isWetravelUrl } from "@/lib/server/wetravel";
 
 type R = { ok: true; message?: string } | { ok: false; error: string };
 const fail = (e: unknown): R => ({ ok: false, error: e instanceof Denied ? e.message : e instanceof Error && e.message.startsWith("!") ? e.message.slice(1) : "Something went wrong. Please try again." });
@@ -95,7 +96,8 @@ export async function emailTraveller(id: string, template: (typeof EMAILS)[numbe
 export async function setPaymentLink(id: string, url: string): Promise<R> {
   try {
     const { user } = await assertUser("sales");
-    if (url && !z.url().safeParse(url).success) throw new Error("!That doesn't look like a link.");
+    url = url.trim();
+    if (url && !isWetravelUrl(url)) throw new Error("!Paste the WeTravel checkout link (it starts with https://www.wetravel.com/).");
     const b = await db.booking.findUnique({ where: { id }, select: { status: true } });
     await db.booking.update({ where: { id }, data: { paymentUrl: url || null, status: url && b?.status === "requested" ? "awaiting_payment" : undefined } });
     await audit(user.id, "booking.link", "booking", id);

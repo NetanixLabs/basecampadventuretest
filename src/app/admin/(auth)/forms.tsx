@@ -6,10 +6,11 @@ import { Alert, inputClass, Label } from "@/components/admin/ui";
 import { Submit } from "@/components/admin/submit";
 import { beginTotpSetup, confirmTotpSetup, requestReset, resetPassword, signIn, signOut, verifyTwoFactor, type FormState } from "./actions";
 
-export function LoginForm({ notice }: { notice?: string }) {
+export function LoginForm({ notice, next = "" }: { notice?: string; next?: string }) {
   const [state, action] = useActionState<FormState, FormData>(signIn, null);
   return (
     <form action={action} className="space-y-5">
+      <input type="hidden" name="next" value={next} />
       {notice ? <Alert tone="green">{notice}</Alert> : null}
       {state?.error ? <Alert tone="red">{state.error}</Alert> : null}
       <div>
@@ -39,11 +40,12 @@ function PasswordInput(props: { id: string; name: string; autoComplete: string; 
   );
 }
 
-export function VerifyForm() {
+export function VerifyForm({ next = "" }: { next?: string }) {
   const [state, action] = useActionState<FormState, FormData>(verifyTwoFactor, null);
   const [backup, setBackup] = useState(false);
   return (
     <form action={action} className="space-y-5">
+      <input type="hidden" name="next" value={next} />
       {state?.error ? <Alert tone="red">{state.error}</Alert> : null}
       <div>
         <Label htmlFor="code" info={<>{backup ? "Each backup code works once." : "Open your authenticator app and type the code shown for Base Camp Adventure."}</>}>{backup ? "Backup code" : "6-digit code"}</Label>

@@ -1,5 +1,7 @@
 import "server-only";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { safeNext, withNext } from "@/lib/next-path";
 import type { Role } from "@/generated/prisma/client";
 import { getAuth, type Auth } from "@/lib/admin/session";
 
@@ -33,8 +35,12 @@ export function can(who: Who, p: Permission) {
 /** For pages: sends people to sign in, to 2FA, or home, as needed. */
 export async function requireUser(permission?: Permission): Promise<Auth> {
   const auth = await getAuth();
-  if (!auth) redirect("/login");
-  if (!auth.mfaDone) redirect(auth.user.totpEnabled ? "/login/verify" : "/login/setup-2fa");
+  if (!auth || !auth.mfaDone) {
+    // Come back to this page after signing in (e.g. a booking link from an email).
+    const here = safeNext((await headers()).get("x-bca-path"));
+    if (!auth) redirect(withNext("/login", here));
+    redirect(withNext(auth.user.totpEnabled ? "/login/verify" : "/login/setup-2fa", here));
+  }
   if (permission && !can(auth.user, permission)) redirect("/?denied=1");
   return auth;
 }

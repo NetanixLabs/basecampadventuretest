@@ -6,7 +6,7 @@ import { checkDiscount } from "@/lib/server/discounts";
 import { SeatsFull, saveBooking } from "@/lib/server/sales";
 import { seatsLeftOn } from "@/lib/server/departures";
 import { rateLimited, reference } from "@/lib/server/store";
-import { createPaymentLink, wetravelEnabled } from "@/lib/server/wetravel";
+import { createPaymentLink, wetravelEnabled, isWetravelUrl } from "@/lib/server/wetravel";
 import { features } from "@/lib/admin/features";
 import { db } from "@/lib/admin/db";
 import { hblEnabled } from "@/lib/server/hbl";
@@ -104,7 +104,7 @@ export async function POST(req: Request) {
     } else paymentError = link.error;
   }
   // No API key (or WeTravel unreachable): use the trip's own WeTravel checkout, if the office added one.
-  if (gateway === "wetravel" && !paymentUrl && trip.wetravelUrl && /^https:\/\/([a-z0-9-]+\.)*wetravel\.com\//.test(trip.wetravelUrl)) paymentUrl = trip.wetravelUrl;
+  if (gateway === "wetravel" && !paymentUrl && isWetravelUrl(trip.wetravelUrl)) paymentUrl = trip.wetravelUrl;
 
   // Credited to a partner agent if the traveller came through their link.
   const refCode = /(?:^|;\s*)bca_ref=([A-Z0-9-]{3,20})/.exec(req.headers.get("cookie") ?? "")?.[1];

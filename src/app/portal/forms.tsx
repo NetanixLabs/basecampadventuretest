@@ -16,10 +16,11 @@ function PasswordInput(props: { id: string; name: string; autoComplete: string }
   );
 }
 
-export function PortalLogin({ notice }: { notice?: string }) {
+export function PortalLogin({ notice, next = "" }: { notice?: string; next?: string }) {
   const [state, action] = useActionState<PortalState, FormData>(portalSignIn, null);
   return (
     <form action={action} className="space-y-5">
+      <input type="hidden" name="next" value={next} />
       {notice ? <Alert tone="green">{notice}</Alert> : null}
       {state?.error ? <Alert tone="red">{state.error}</Alert> : null}
       <div><Label htmlFor="email">Email</Label><input id="email" name="email" type="email" autoComplete="username" required defaultValue={state?.email} key={state?.email ?? ""} className={inputClass} /></div>

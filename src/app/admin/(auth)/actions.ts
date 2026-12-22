@@ -11,6 +11,7 @@ import { db } from "@/lib/admin/db";
 import { sendTemplate } from "@/lib/admin/email/send";
 import { deviceName, isNewDevice, nepalTime } from "@/lib/admin/email/login-alert";
 import { env } from "@/lib/admin/env";
+import { safeNext, withNext } from "@/lib/next-path";
 import { dummyHash, hashPassword, passwordProblem, verifyPassword } from "@/lib/admin/password";
 import { clearLimit, clientIp, limit, RULES, waitText } from "@/lib/admin/rate-limit";
 import { createSession, endSession, getAuth, markMfa, mfaRequired, revokeAll, revokeSession } from "@/lib/admin/session";
@@ -59,8 +60,9 @@ export async function signIn(_prev: FormState, form: FormData): Promise<FormStat
   await db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
   await audit(user.id, "login.password", "user", user.id);
 
-  if (!mfaRequired()) redirect("/");
-  redirect(user.totpEnabled ? "/login/verify" : "/login/setup-2fa");
+  const next = safeNext(form.get("next"));
+  if (!mfaRequired()) redirect(next || "/");
+  redirect(withNext(user.totpEnabled ? "/login/verify" : "/login/setup-2fa", next));
 }
 
 /* ------------------------------------------------------------ 2FA challenge */
@@ -87,7 +89,7 @@ export async function verifyTwoFactor(_prev: FormState, form: FormData): Promise
   await clearLimit(`totp:${auth.user.id}`);
   await markMfa(auth.sessionId);
   await audit(auth.user.id, /^\d{6}$/.test(digits) ? "login.2fa" : "login.backup-code", "user", auth.user.id);
-  redirect("/");
+  redirect(safeNext(form.get("next")) || "/");
 }
 
 /* ---------------------------------------------------------------- 2FA setup */
