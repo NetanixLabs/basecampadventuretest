@@ -12,4 +12,4 @@ export function safeNext(v: unknown): string {
   return v;
 }
 
-export const withNext = (path: string, next: string) => (next ? `${path}${path.includes("?") ? "&" : "?"}next=${encodeURIComponent(next)}` : path);
+export const withNext = (path: string, next: string) => (next && next !== "/" ? `${path}${path.includes("?") ? "&" : "?"}next=${encodeURIComponent(next)}` : path);

@@ -99,7 +99,7 @@ await check("A01 CSRF", "public forms refuse posts from other websites", async (
 await check("A01 Access control", "admin pages send visitors without a session to sign in", async () => {
   for (const p of ["/", "/bookings/", "/settings/", "/users/", "/c/trips/"]) {
     const r = await raw({ path: p, host: ADMIN });
-    assert([302, 303, 307, 308].includes(r.status) && /\/login\/?$/.test(r.headers.location ?? ""), `${p} → ${r.status} ${r.headers.location}`);
+    assert([302, 303, 307, 308].includes(r.status) && /^\/login\/?(\?next=%2F[A-Za-z0-9%._~-]*)?$/.test(r.headers.location ?? ""), `${p} → ${r.status} ${r.headers.location}`);
   }
 });
 await check("A01 Access control", "admin APIs refuse visitors without a session", async () => {
