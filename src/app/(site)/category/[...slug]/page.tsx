@@ -11,7 +11,7 @@ export const dynamicParams = true;
 /** WordPress category URLs, nested ones included: /category/nepal-trekking/everest-trekking-guide/ */
 export function generateStaticParams() {
   return getTaxonomies()
-    .categories.filter((c) => c.count > 0)
+    .categories.filter((c) => c.count > 0 && c.slug !== "uncategorized")
     .map((c) => ({ slug: categoryPath(c.slug).split("/").filter(Boolean).slice(1) }));
 }
 

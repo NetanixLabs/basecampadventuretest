@@ -72,7 +72,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       .filter((p) => !SKIP_PAGES.has(p.slug) && !p.seo.noindex && !["about-us", "our-team", "contact-us", "customize-trip", "testimonials", "blogs", "destination", "activities", "trip-types"].includes(p.slug))
       .map((p) => ({ url: abs(`/${p.slug}/`), lastModified: date(p.modified), changeFrequency: "yearly" as const, priority: 0.4 })),
     ...getTaxonomies()
-      .categories.filter((c) => c.count > 0)
+      .categories.filter((c) => c.count > 0 && c.slug !== "uncategorized")
       .map((c) => ({ url: abs(categoryPath(c.slug)), changeFrequency: "weekly" as const, priority: 0.5 })),
     ...getTeam().map((m) => ({ url: abs(`/team/${m.slug}/`), changeFrequency: "yearly" as const, priority: 0.3 })),
   ];

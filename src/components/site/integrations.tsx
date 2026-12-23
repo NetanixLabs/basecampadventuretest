@@ -1,14 +1,38 @@
 "use client";
 
-import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
 /**
  * Third-party scripts, each switched on by its ID alone (set in the admin's
- * Settings later; environment variables for now). Both wait until the page is
- * idle, so neither can slow the first paint or hurt Core Web Vitals.
+ * Settings later; environment variables for now). Neither loads with the page:
+ * both wait for the visitor's first tap, scroll or key press, or a few seconds
+ * after the page has loaded, whichever comes first. On a phone that keeps their
+ * ~450 KB of JavaScript off the main thread while the page is drawing and
+ * becoming usable (Google's LCP and INP measurements).
  */
+const ENGAGE = ["pointerdown", "keydown", "scroll", "touchstart"] as const;
+
+function whenEngaged(run: () => void, fallbackMs: number) {
+  let done = false;
+  let timer = 0;
+  const fire = () => {
+    if (done) return;
+    done = true;
+    cleanup();
+    run();
+  };
+  const arm = () => { timer = window.setTimeout(fire, fallbackMs); };
+  const cleanup = () => {
+    window.clearTimeout(timer);
+    window.removeEventListener("load", arm);
+    ENGAGE.forEach((e) => window.removeEventListener(e, fire));
+  };
+  ENGAGE.forEach((e) => window.addEventListener(e, fire, { once: true, passive: true }));
+  if (document.readyState === "complete") arm();
+  else window.addEventListener("load", arm, { once: true });
+  return cleanup;
+}
 export type IntegrationIds = { tawkProperty: string; tawkWidget: string; ga4: string; tawkDetails?: boolean };
 
 type TawkWindow = Window & { Tawk_API?: Record<string, unknown>; Tawk_LoadStart?: Date };
@@ -43,20 +67,28 @@ export function Integrations({ tawkProperty, tawkWidget, ga4, tawkDetails = true
       s.setAttribute("crossorigin", "*");
       document.body.appendChild(s);
     };
-    const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
-    const t = idle ? idle(load, { timeout: 6000 }) : window.setTimeout(load, 4000);
-    return () => {
-      if (!idle) window.clearTimeout(t as number);
-    };
+    if (document.getElementById("tawk-script")) return;
+    return whenEngaged(load, 7000);
   }, [tawkProperty, tawkWidget, aboveBar]);
 
-  if (!ga4) return null;
-  return (
-    <>
-      <Script src={`https://www.googletagmanager.com/gtag/js?id=${ga4}`} strategy="lazyOnload" />
-      <Script id="ga4" strategy="lazyOnload">
-        {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${ga4}',{anonymize_ip:true});`}
-      </Script>
-    </>
-  );
+  useEffect(() => {
+    if (!ga4 || document.getElementById("ga4-script")) return;
+    return whenEngaged(() => {
+      if (document.getElementById("ga4-script")) return;
+      const w = window as Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void };
+      w.dataLayer = w.dataLayer || [];
+      // gtag.js reads the `arguments` object, not an array: keep this a plain function.
+      // eslint-disable-next-line prefer-rest-params
+      w.gtag = function gtag() { w.dataLayer!.push(arguments); };
+      w.gtag("js", new Date());
+      w.gtag("config", ga4, { anonymize_ip: true });
+      const s = document.createElement("script");
+      s.id = "ga4-script";
+      s.async = true;
+      s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ga4)}`;
+      document.head.appendChild(s);
+    }, 3500);
+  }, [ga4]);
+
+  return null;
 }

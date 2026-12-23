@@ -100,7 +100,24 @@ const nextConfig: NextConfig = {
       { source: "/photo-credits/", destination: "/gallery/", permanent: true },
       // Old addresses linked from inside the imported content (src/lib/redirects.ts).
       ...CONTENT_REDIRECTS.map((r) => ({ ...r, permanent: true })),
-      { source: "/category/:path*/page/:n/", destination: "/category/:path*/", permanent: true },
+      // Old WordPress trip addresses Google still crawls (from the 404 log).
+      { source: "/nepal/kathmandu-nagarkot-tour/", destination: "/trip/kathmandu-and-nagarkot-tour/", permanent: true },
+      { source: "/trip/narphu-valley-trek/", destination: "/trip/nar-phu-valley-and-thorang-la-pass-trek/", permanent: true },
+      { source: "/trip/jiri-to-everest-base-camp-trek/", destination: "/trip/jiri-everest-base-camp-trek/", permanent: true },
+      // The catch-all WordPress category: its posts are all in the journal.
+      { source: "/category/uncategorized/:path*", destination: "/blogs/", permanent: true },
+      // Yoast / WordPress sitemaps that Search Console still has on file.
+      { source: "/sitemap_index.xml", destination: "/sitemap.xml", permanent: true },
+      { source: "/:file(wp-sitemap.*\\.xml)", destination: "/sitemap.xml", permanent: true },
+      { source: "/:file([a-z0-9_]+-sitemap[0-9]*\\.xml)", destination: "/sitemap.xml", permanent: true },
+      { source: "/:file(sitemap-pt-.+\\.html)", destination: "/sitemap.xml", permanent: true },
+      // WordPress feeds, AMP copies and archive pages: each to the page itself
+      // in one hop. These come last so the specific rules above win.
+      { source: "/comments/feed/", destination: "/blogs/", permanent: true },
+      { source: "/:path*/feed/", destination: "/:path*/", permanent: true },
+      { source: "/:path*/amp/", destination: "/:path*/", permanent: true },
+      { source: "/:path*/page/:n(\\d+)/", destination: "/:path*/", permanent: true },
+      { source: "/page/:n(\\d+)/", destination: "/", permanent: true },
     ];
   },
   async headers() {
