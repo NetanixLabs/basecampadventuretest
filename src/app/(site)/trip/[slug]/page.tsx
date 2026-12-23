@@ -22,7 +22,7 @@ import { TripModals } from "@/components/trip/trip-modals";
 import { TripCard } from "@/components/trip-card";
 import { getActivity, getDestination, getGuidesForRegion, getRelatedTrips, getSiteCopy, getTravellerPhotos, getTrip, getEquipment, galleryPhoto, getTripInfo, getTrips, getVideosForTrip } from "@/lib/content";
 import type { InfoKey } from "@/lib/trip-info";
-import { meta, tripLd, tripLead, videoLd } from "@/lib/seo";
+import { meta, tripKeywords, tripLd, tripLead, videoLd } from "@/lib/seo";
 import { YouTube } from "@/components/video";
 import { Flag as CountryFlag } from "@/components/flag";
 import { ReviewText } from "@/components/review-text";
@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const trip = getTrip(slug);
   if (!trip) return {};
-  const m = meta({ path: `/trip/${trip.slug}/`, title: trip.title, description: trip.summary, seo: trip.seo, image: trip.cover, lead: tripLead(trip), price: trip.price?.amount });
+  const m = meta({ path: `/trip/${trip.slug}/`, title: trip.title, description: trip.summary, seo: trip.seo, image: trip.cover, lead: tripLead(trip), price: trip.price?.amount, keywords: tripKeywords(trip) });
   const languages = tripAlternates(trip);
   return languages ? { ...m, alternates: { ...m.alternates, languages } } : m;
 }

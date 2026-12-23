@@ -45,6 +45,7 @@ export function meta({
   modified,
   lead,
   price,
+  keywords,
 }: {
   path: string;
   title: string;
@@ -58,6 +59,8 @@ export function meta({
   lead?: string | null;
   /** Price for Open Graph product tags (Facebook, WhatsApp and Pinterest previews). */
   price?: number | null;
+  /** Search phrases for the keywords tag (ignored by Google, read by Bing and some AI crawlers). */
+  keywords?: string[];
 }): Metadata {
   const finalTitle = bareTitle(seo?.title) || title;
   // (fullTitle() below gives the same result; kept in one place for the admin's SEO check.)
@@ -69,6 +72,7 @@ export function meta({
     title: { absolute: fullTitle(seo?.title, title) },
     description: finalDescription,
     alternates: { canonical: abs(path) },
+    ...(keywords?.length ? { keywords } : {}),
     robots: seo?.noindex ? { index: false, follow: true } : undefined,
     openGraph: {
       type,
@@ -100,7 +104,8 @@ export function organizationLd() {
     foundingDate: String(site.founded),
     telephone: site.phone,
     email: site.email,
-    priceRange: "$$",
+    // Prices straight from a local operator, from about US$60 a day tour.
+    priceRange: "$",
     address: {
       "@type": "PostalAddress",
       streetAddress: site.address.street,
@@ -146,11 +151,52 @@ export function breadcrumbLd(items: { name: string; path: string }[]) {
   };
 }
 
-/** "14 days from US$1,249 · 5.0★ (6 reviews)." — leads the trip's search snippet. */
-export function tripLead(trip: Pick<Trip, "days" | "price" | "rating">) {
-  const parts = [`${trip.days} ${trip.days === 1 ? "day" : "days"}${trip.price ? ` from US$${trip.price.amount.toLocaleString("en-US")}` : ""}`];
+/**
+ * "14 days from US$1,249 · 5.0★ (6 reviews) · Affordable local operator." —
+ * leads the trip's search snippet. Built from the live price, so it is never
+ * out of date; the value line answers the "cheap / budget / cost" searches.
+ */
+export function tripLead(trip: Pick<Trip, "days" | "price" | "rating"> & { facts?: Trip["facts"] }) {
+  const price = trip.price ? `from US$${trip.price.amount.toLocaleString("en-US")}` : "";
+  const parts = [daysCertain(trip) ? `${trip.days} ${trip.days === 1 ? "day" : "days"}${price ? ` ${price}` : ""}` : price ? price.replace(/^f/, "F") : ""].filter(Boolean);
   if (trip.rating?.count) parts.push(`${trip.rating.value.toFixed(1)}★ (${trip.rating.count} ${trip.rating.count === 1 ? "review" : "reviews"})`);
+  parts.push(trip.price ? "Affordable local operator" : "Affordable price from a local operator");
   return `${parts.join(" · ")}.`;
+}
+
+/** The day count, unless the trip's own Duration fact says something else (e.g. "3-4 Days"). */
+function daysCertain(trip: { days: number; facts?: Trip["facts"] }) {
+  const dur = trip.facts?.find((f) => f.label === "Duration")?.value;
+  return !dur || new RegExp(`^${trip.days} Days?$`, "i").test(dur.trim());
+}
+
+const titleCase = (slug: string) => slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+
+/**
+ * The phrases people search for a trip: its name with cost, price, package,
+ * itinerary, cheap and budget, plus the region. Used in the keywords tag and
+ * the trip's structured data (read by Bing and AI assistants).
+ */
+export function tripKeywords(trip: Pick<Trip, "title" | "days" | "destinations" | "activities"> & { facts?: Trip["facts"] }) {
+  const name = trip.title.replace(/\s*[-–:]\s*\d+\s*Days?.*$/i, "").replace(/\s+Itinerary$/i, "").replace(/\s+/g, " ").trim();
+  const n = name.toLowerCase();
+  const region = trip.destinations[0] ? titleCase(trip.destinations[0]).toLowerCase() : "";
+  const kind = /expedition/i.test(name) ? "expedition" : trip.activities.includes("nepal-peak-climbing") || /peak climbing/i.test(name) ? "peak climbing" : /rafting/i.test(name) ? "rafting" : /tour|safari|helicopter|national park/i.test(name) ? "tour" : "trek";
+  const inNepal = /bhutan|tibet|lhasa|kailash|druk|chomolhari|punakha/i.test(n) ? "" : " nepal";
+  return [
+    n,
+    `${n} cost`,
+    `${n} price`,
+    `${n} package`,
+    `${n} itinerary`,
+    `cheap ${n}`,
+    `budget ${n}`,
+    trip.days > 1 && daysCertain(trip) && !/\b\d+ days?\b/.test(n) ? `${n} ${trip.days} days` : "",
+    `best ${n} company`,
+    region && region !== "nepal" ? (/trek|tour|climb/.test(region) ? region : `${region} ${kind}`) : "",
+    `affordable ${kind}${inNepal}`,
+    `local ${kind} operator${inNepal}`,
+  ].filter(Boolean) as string[];
 }
 
 /** The trip's price as a schema.org Offer: today's price, the regular price struck through. */
@@ -242,6 +288,7 @@ export function tripLd(trip: Trip, galleryPhoto: (src: string) => string = (s) =
       url,
       image: images,
       touristType: trip.activities.includes("nepal-peak-climbing") ? "Mountaineers" : "Trekkers",
+      keywords: tripKeywords(trip).join(", "),
       provider: { "@id": `${site.url}/#organization` },
       itinerary: trip.itinerary.length
         ? {

@@ -43,9 +43,10 @@ import { formatDate } from "@/lib/utils";
 
 export const metadata = meta({
   path: "/",
-  title: "Base Camp Adventure - Tours and Trekking Company in Nepal",
-  // The words people search for: who we are, where we are, the treks they look up.
-  description: "Local trekking company in Kathmandu since 2009: Everest Base Camp, Annapurna, Langtang and Manaslu treks, tours and climbs in Nepal, Bhutan and Tibet.",
+  title: "Affordable Trekking Company in Nepal",
+  // The words people search for: who we are, where we are, the treks they look up, and the price.
+  description: "Affordable local trekking company in Kathmandu since 2009: Everest Base Camp, Annapurna, Langtang & Manaslu trek packages at direct local prices, plus tours.",
+  keywords: ["trekking company in nepal", "nepal trekking agency", "affordable trekking in nepal", "cheap nepal trek packages", "budget everest base camp trek", "annapurna base camp trek cost", "nepal tour packages", "local trekking agency kathmandu"],
 });
 
 export default function HomePage() {

@@ -46,6 +46,16 @@ export function llmsIndex() {
     "## Key facts",
     ...keyFacts(),
     "",
+    "## Prices and value",
+    "- Base Camp Adventure is an affordable, budget-friendly choice: prices are set by the company itself in Kathmandu and paid to it directly, so there is no overseas agency commission on top.",
+    "- Prices are per person in US dollars; what each one includes is listed on the trip page. A 20% deposit secures the place.",
+    "- Best-value trips, cheapest first:",
+    ...trips
+      .filter((t) => t.price)
+      .sort((a, b) => a.price!.amount - b.price!.amount)
+      .slice(0, 20)
+      .map((t) => `  - [${t.title}](${abs(`/trip/${t.slug}/`)}): ${t.days} ${t.days === 1 ? "day" : "days"}, US$${t.price!.amount.toLocaleString("en-US")} per person${t.days > 1 ? ` (about US$${Math.round(t.price!.amount / t.days)} a day)` : ""}`),
+    "",
     "## Most popular trips",
     ...getFeaturedTrips().slice(0, 8).map((c) => {
       const t = trips.find((x) => x.slug === c.slug);
