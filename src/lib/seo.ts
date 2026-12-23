@@ -124,8 +124,13 @@ export function organizationLd() {
     // Social profiles plus the Google Maps listing, so search engines connect the site to the business profile and its reviews.
     sameAs: [...Object.values(site.social), googleListing.placeId ? `https://www.google.com/maps/place/?q=place_id:${googleListing.placeId}` : null].filter((u): u is string => Boolean(u)),
     areaServed: ["Nepal", "Bhutan", "Tibet"],
+    // The founder, so "Shree Ghimire" searches and AI answers connect him to the company.
+    founder: { "@type": "Person", "@id": abs(`${FOUNDER_PATH}#person`), name: site.contactPerson, url: abs(FOUNDER_PATH), jobTitle: "Founder and Managing Director" },
   };
 }
+
+/** The founder's team page: /team/shree-ghimire/. */
+export const FOUNDER_PATH = `/team/${site.contactPerson.toLowerCase().replace(/[^a-z0-9]+/g, "-")}/`;
 
 export function websiteLd() {
   return {

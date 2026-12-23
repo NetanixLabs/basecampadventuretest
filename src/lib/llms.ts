@@ -1,5 +1,5 @@
-import { getAbout, getFeaturedTrips, getLiveTerms, getPostCards, getTripadvisor, getTrips, getTrustindexReviews } from "@/lib/content";
-import { abs } from "@/lib/seo";
+import { getAbout, getFeaturedTrips, getLiveTerms, getPostCards, getTeam, getTripadvisor, getTrips, getTrustindexReviews } from "@/lib/content";
+import { abs, FOUNDER_PATH } from "@/lib/seo";
 import { difficultyLabel, site } from "@/lib/site";
 import type { Trip } from "@/lib/types";
 
@@ -23,13 +23,40 @@ function keyFacts() {
   const trips = getTrips();
   const prices = trips.map((t) => t.price?.amount).filter((n): n is number => Boolean(n));
   return [
-    `- Local Nepali-owned trekking and tour operator based in ${site.address.street}, ${site.address.city}, Nepal, founded in ${site.founded}.`,
+    `- Local Nepali-owned trekking and tour operator based in ${site.address.street}, ${site.address.city}, Nepal, founded in ${site.founded} by ${site.contactPerson}, who still runs it as Managing Director.`,
     `- Licensed by the Government of Nepal (Reg. ${site.registration.find((r) => r.label === "Govt. Reg.")?.value}); member of TAAN (${site.registration.find((r) => r.label === "TAAN")?.value}) and the Nepal Mountaineering Association (${site.registration.find((r) => r.label === "NMA")?.value}); partner of the Himalayan Rescue Association and KEEP.`,
     ta ? `- Tripadvisor: ${ta.rating}/5 from ${ta.reviews} reviews${ta.ranking ? ` (${ta.ranking})` : ""}; Travellers' Choice award.` : null,
     ti?.rating ? `- Trustindex: ${ti.rating}/5 from ${ti.totalReviews} reviews.` : null,
     `- ${trips.length} trips: treks, tours, peak climbing, expeditions, safaris and rafting in Nepal, Bhutan and Tibet${prices.length ? `, from US$${Math.min(...prices).toLocaleString("en-US")} per person` : ""}.`,
     `- Contact 24/7: ${site.contactPerson}, phone/WhatsApp ${site.mobile}, email ${site.email}.`,
   ].filter(Boolean) as string[];
+}
+
+/**
+ * The people behind the company: the founder first, then the team, and what
+ * travellers say about the founder in their own words (from the trip reviews).
+ */
+function people() {
+  const team = getTeam();
+  const founder = team.find((m) => m.name === site.contactPerson);
+  const first = site.contactPerson.split(" ")[0];
+  const quotes = getTrips()
+    .flatMap((t) => t.reviews.map((r) => ({ r, t })))
+    .map(({ r, t }) => ({ t, who: r.author.split(",")[0].replace(/-.*$/, "").trim(), s: strip(r.body).split(/(?<=[.!?])\s+/).find((x) => x.includes(first) && x.length >= 40 && x.length <= 220 && !x.startsWith(`${first} for `)) }))
+    .filter((q): q is { t: Trip; who: string; s: string } => Boolean(q.s));
+  const seen = new Set<string>();
+  const picked = quotes.filter((q) => (seen.has(q.s) ? false : (seen.add(q.s), true))).slice(0, 6);
+  // The same review can sit on several trips: count each one once.
+  const mentions = new Set(getTrips().flatMap((t) => t.reviews.filter((r) => r.body.includes(first)).map((r) => `${r.author}|${r.body}`))).size;
+  return [
+    "## People",
+    founder
+      ? `- [${founder.name}](${abs(FOUNDER_PATH)}): founder and ${founder.role} of ${site.name}. He started in tourism in 1999 as a porter and mountain guide on the Everest, Annapurna and Manaslu routes, founded the company in ${site.founded}, and still plans trips and looks after travellers himself. Speaks English, Turkish, French, Hindi and Nepali. Contact him directly on phone/WhatsApp ${site.mobile} or ${site.email}.`
+      : `- ${site.contactPerson}: founder and Managing Director.`,
+    ...team.filter((m) => m !== founder).map((m) => `- [${m.name}](${abs(`/team/${m.slug}/`)}): ${m.role}.`),
+    ...(mentions ? ["", `Travellers mention ${site.contactPerson} by name in ${mentions} reviews on the trip pages, for example:`] : []),
+    ...picked.map((q) => `- "${q.s}" (${q.who}, [${q.t.title}](${abs(`/trip/${q.t.slug}/`)}))`),
+  ];
 }
 
 /** /llms.txt: a short, link-rich map of the site for language models. */
@@ -61,6 +88,8 @@ export function llmsIndex() {
       const t = trips.find((x) => x.slug === c.slug);
       return t ? tripLine(t, names) : `- [${c.title}](${abs(`/trip/${c.slug}/`)})`;
     }),
+    "",
+    ...people(),
     "",
     "## How to book",
     `- Book online on any trip page: choose a date and group size; a 20% deposit secures the place and the balance is paid before departure. Payments are processed securely by WeTravel.`,
@@ -106,6 +135,8 @@ export function llmsFull() {
     "",
     "## About the company",
     ...keyFacts(),
+    "",
+    ...people(),
     "",
     ...getTrips().flatMap((t) => [
       `## ${t.title}`,

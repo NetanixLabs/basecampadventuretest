@@ -11,6 +11,15 @@ import { site } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
+const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi, " ").replace(/\s+/g, " ").trim();
+const isFounder = (m: { name: string; bio: string }) => m.name === site.contactPerson && /founder/i.test(m.bio);
+/** "Fluent in English, Turkish, French, Hindi, and Nepali" → the languages, from the bio itself. */
+const languages = (bio: string) =>
+  text(bio).match(/(?:fluent in|speaks?)\s+([A-Z][a-z]+(?:,?\s+(?:and\s+)?[A-Z][a-z]+)+)/)?.[1]
+    .split(/,\s*|\s+and\s+/)
+    .map((l) => l.replace(/^and\s+/, "").trim())
+    .filter(Boolean);
+
 // New pages published from the admin render on first visit, then stay cached.
 export const dynamicParams = true;
 
@@ -22,7 +31,7 @@ export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const m = getMember(slug);
   if (!m) return {};
-  return meta({ path: `/team/${slug}/`, title: `${m.name}, ${m.role}`, description: m.excerpt, image: m.photo });
+  return meta({ path: `/team/${slug}/`, title: isFounder(m) ? `${m.name}, Founder of ${site.name}` : `${m.name}, ${m.role}`, description: m.excerpt, image: m.photo });
 }
 
 export default async function MemberPage({ params }: Props) {
@@ -54,12 +63,21 @@ export default async function MemberPage({ params }: Props) {
       <JsonLd
         data={{
           "@context": "https://schema.org",
-          "@type": "Person",
-          name: m.name,
-          jobTitle: m.role,
-          image: m.photo ? abs(m.photo.src) : undefined,
-          worksFor: { "@type": "Organization", name: site.name, url: site.url },
+          "@type": "ProfilePage",
           url: abs(`/team/${slug}/`),
+          mainEntity: {
+            "@type": "Person",
+            "@id": abs(`/team/${slug}/#person`),
+            name: m.name,
+            jobTitle: isFounder(m) ? `Founder and ${m.role}` : m.role,
+            description: text(m.excerpt || m.bio).slice(0, 300),
+            image: m.photo ? abs(m.photo.src) : undefined,
+            worksFor: { "@id": `${site.url}/#organization` },
+            workLocation: { "@type": "Place", name: `${site.address.city}, Nepal` },
+            knowsAbout: ["Trekking in Nepal", "Tours in Nepal", "Himalayan travel"],
+            knowsLanguage: languages(m.bio),
+            url: abs(`/team/${slug}/`),
+          },
         }}
       />
     </section>
