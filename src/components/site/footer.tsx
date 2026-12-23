@@ -36,7 +36,7 @@ export function SiteFooter() {
   ];
 
   return (
-    <footer>
+    <footer className="cv-auto">
       {/* Let's make a plan. */}
       {copy.plan.show ? <FooterPlan>
       <section className="relative border-t border-line bg-snow">

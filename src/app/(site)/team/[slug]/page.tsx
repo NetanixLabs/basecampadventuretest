@@ -15,7 +15,7 @@ const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]
 const isFounder = (m: { name: string; bio: string }) => m.name === site.contactPerson && /founder/i.test(m.bio);
 /** "Fluent in English, Turkish, French, Hindi, and Nepali" → the languages, from the bio itself. */
 const languages = (bio: string) =>
-  text(bio).match(/(?:fluent in|speaks?)\s+([A-Z][a-z]+(?:,?\s+(?:and\s+)?[A-Z][a-z]+)+)/)?.[1]
+  text(bio).match(/(?:[Ff]luent in|[Ss]peaks?)\s+([A-Z][a-z]+(?:,\s+[A-Z][a-z]+)*,?\s+and\s+[A-Z][a-z]+)/)?.[1]
     .split(/,\s*|\s+and\s+/)
     .map((l) => l.replace(/^and\s+/, "").trim())
     .filter(Boolean);

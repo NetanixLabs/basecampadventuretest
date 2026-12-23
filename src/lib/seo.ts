@@ -372,6 +372,23 @@ export function faqLd(faqs: { q: string; a: string }[]) {
   };
 }
 
+/** WordPress dates carry no time zone; they were written in Kathmandu (UTC+05:45). */
+const nepalTime = (d: string | null | undefined) => (d && /T\d\d:\d\d(:\d\d)?$/.test(d) ? `${d}+05:45` : d ?? undefined);
+
+/**
+ * The article's author as a real person. Posts by "Shree" are by the founder:
+ * they point to his profile, so search engines credit the articles to an
+ * experienced guide (Google's "experience and expertise" signal).
+ */
+function postAuthor(name: string | null | undefined) {
+  const n = (name ?? "").trim();
+  const founderFirst = site.contactPerson.split(" ")[0];
+  if (!n || n === founderFirst || n === site.contactPerson) {
+    return { "@type": "Person", "@id": abs(`${FOUNDER_PATH}#person`), name: site.contactPerson, url: abs(FOUNDER_PATH), jobTitle: "Founder and Managing Director", worksFor: { "@id": `${site.url}/#organization` } };
+  }
+  return { "@type": "Person", name: n.charAt(0).toUpperCase() + n.slice(1), worksFor: { "@id": `${site.url}/#organization` }, url: abs("/our-team/") };
+}
+
 export function articleLd(post: Post) {
   const url = abs(`/${post.slug}/`);
   return {
@@ -381,9 +398,9 @@ export function articleLd(post: Post) {
     headline: post.title,
     description: post.seo.description ?? post.excerpt,
     image: post.cover ? [abs(post.cover.src)] : undefined,
-    datePublished: post.published,
-    dateModified: post.modified ?? post.published,
-    author: { "@type": "Person", name: post.author, url: abs("/our-team/") },
+    datePublished: nepalTime(post.published),
+    dateModified: nepalTime(post.modified ?? post.published),
+    author: postAuthor(post.author),
     publisher: { "@id": `${site.url}/#organization` },
     mainEntityOfPage: url,
     wordCount: post.html.replace(/<[^>]+>/g, " ").split(/\s+/).length,

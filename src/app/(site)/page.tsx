@@ -151,7 +151,7 @@ export default function HomePage() {
 
       {/* Popular Trekking & Tour Packages */}
       {copy.popular.show ? (
-      <section className="bg-snow-2 overflow-hidden pt-8 pb-14 sm:pt-10 sm:pb-16 lg:pt-12 lg:pb-20">
+      <section className="cv-auto bg-snow-2 overflow-hidden pt-8 pb-14 sm:pt-10 sm:pb-16 lg:pt-12 lg:pb-20">
         <div className="mx-auto max-w-site px-4 sm:px-6 lg:px-6">
           <SectionHeading eyebrow={copy.popular.eyebrow || `${popular.length} packages`} lines={headingLines(copy.popular.heading)} />
           <div className="mt-6">
@@ -237,7 +237,7 @@ export default function HomePage() {
 
 
       {copy.awards.show && awards.length ? (
-        <section className="border-t border-line">
+        <section className="cv-auto border-t border-line">
           <div className="mx-auto max-w-site px-4 py-10 sm:px-6 lg:px-6">
             <p className="eyebrow text-pine mb-4">Awards &amp; recognition</p>
             <Awards awards={awards} />
@@ -247,7 +247,7 @@ export default function HomePage() {
 
       {/* Videos from the trail */}
       {copy.videos.show && videos.length ? (
-        <section className="border-t border-line py-14 sm:py-16">
+        <section className="cv-auto border-t border-line py-14 sm:py-16">
           <div className="mx-auto max-w-site px-4 sm:px-6 lg:px-6">
             <SectionHeading eyebrow={copy.videos.eyebrow} lines={headingLines(copy.videos.heading)} />
             <div className={`mt-10 grid gap-4 ${videos.length > 1 ? "md:grid-cols-2 lg:grid-cols-3" : "max-w-3xl"}`}>
@@ -267,7 +267,7 @@ export default function HomePage() {
 
       {/* From the journal */}
       {copy.journal.show ? (
-      <section className="border-t border-line py-14 sm:py-16">
+      <section className="cv-auto border-t border-line py-14 sm:py-16">
         <div className="mx-auto max-w-site px-4 sm:px-6 lg:px-6">
           <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <SectionHeading eyebrow={copy.journal.eyebrow} lines={headingLines(copy.journal.heading)} />

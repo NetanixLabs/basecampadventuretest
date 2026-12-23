@@ -690,3 +690,14 @@
   html[data-full-edit] .admin-shell { padding-left: 0; }
   html[data-full-edit] .admin-main { max-width: 1680px; padding-left: 5.5rem; padding-right: 2.5rem; }
 }
+
+/*
+ * Sections far below the fold: the browser skips their layout and painting
+ * until they come near the screen (they look exactly the same when they do).
+ * Saves phones a lot of work on long pages. Only on sections whose content
+ * stays inside their own box: paint containment clips anything that sticks out.
+ */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}

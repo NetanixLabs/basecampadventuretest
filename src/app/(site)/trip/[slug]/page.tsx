@@ -410,7 +410,7 @@ export default async function TripPage({ params }: Props) {
       </div>
 
       {guides.length ? (
-        <section className="border-t border-line py-20">
+        <section className="cv-auto border-t border-line py-20">
           <div className="mx-auto max-w-site px-4 sm:px-6">
             <SectionHeading eyebrow={`${region?.name} guides`} lines={["Read before", <Accent key="y">you go.</Accent>]} />
             <div className="mt-10 grid gap-6 md:grid-cols-3">
@@ -429,7 +429,7 @@ export default async function TripPage({ params }: Props) {
       ) : null}
 
       {related.length ? (
-        <section className="bg-snow-2 py-20 lg:py-28">
+        <section className="cv-auto bg-snow-2 py-20 lg:py-28">
           <div className="mx-auto max-w-site px-4 sm:px-6">
             <div className="flex flex-wrap items-end justify-between gap-6">
               <SectionHeading eyebrow="You might also like" lines={["Other trails", <Accent key="n">nearby.</Accent>]} />
