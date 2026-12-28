@@ -74,14 +74,24 @@ await check("every address Google already knows still works (docs/url-baseline.t
   if (!existsSync("docs/url-baseline.txt")) return "no baseline file";
   const baseline = readFileSync("docs/url-baseline.txt", "utf8").split("\n").map((l) => l.trim()).filter(Boolean);
   const current = new Set(sitemapUrls.map((u) => u.replace(SITE, "")));
-  const missing = baseline.filter((p) => !current.has(p));
-  assert(!missing.length, `${missing.length} known URLs missing from the sitemap: ${missing.slice(0, 5).join(", ")}`);
+  // A known URL may leave the sitemap only if it now forwards permanently (301/308)
+  // to a page that answers 200, e.g. an old category merged into the blog.
+  const moved = [];
+  const missing = [];
+  for (const p of baseline.filter((x) => !current.has(x))) {
+    const r = await get(p, { headers: { "User-Agent": GOOGLEBOT } });
+    const to = r.headers.get("location");
+    const ok = (r.status === 301 || r.status === 308) && to && (await get(new URL(to, BASE).pathname, { headers: { "User-Agent": GOOGLEBOT } })).status === 200;
+    (ok ? moved : missing).push(p);
+  }
+  assert(!missing.length, `${missing.length} known URLs missing from the sitemap and not forwarded: ${missing.slice(0, 5).join(", ")}`);
   const bad = [];
-  for (let i = 0; i < baseline.length; i += 12) {
-    await Promise.all(baseline.slice(i, i + 12).map(async (p) => { const r = await get(p, { headers: { "User-Agent": GOOGLEBOT } }); if (r.status !== 200) bad.push(`${p} ${r.status}`); }));
+  const kept = baseline.filter((x) => current.has(x));
+  for (let i = 0; i < kept.length; i += 12) {
+    await Promise.all(kept.slice(i, i + 12).map(async (p) => { const r = await get(p, { headers: { "User-Agent": GOOGLEBOT } }); if (r.status !== 200) bad.push(`${p} ${r.status}`); }));
   }
   assert(!bad.length, bad.slice(0, 5).join(", "));
-  return `${baseline.length} known URLs unchanged`;
+  return `${kept.length} known URLs unchanged${moved.length ? `, ${moved.length} forwarded permanently` : ""}`;
 });
 
 await check("canonical on every sample page is its own absolute https URL", async () => {
