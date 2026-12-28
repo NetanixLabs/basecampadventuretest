@@ -68,6 +68,8 @@ export type Trip = {
   groupSize: { min: number; max: number | null };
   maxAltitude: number | null;
   facts: { label: string; value: string }[];
+  /** What the office typed for the "Trip information" box; empty ones are filled in automatically. */
+  info?: Partial<Record<"type" | "start" | "end" | "distance" | "season", string>> | null;
   cover: Img | null;
   gallery: Img[];
   map: Img | null;

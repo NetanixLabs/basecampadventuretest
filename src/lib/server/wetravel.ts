@@ -1,5 +1,8 @@
 import "server-only";
 import { cfg } from "@/lib/admin/config";
+import { isWetravelUrl } from "@/lib/wetravel-url";
+
+export { isWetravelUrl };
 
 /**
  * WeTravel Partner API v3: one payment link per booking.
@@ -12,17 +15,14 @@ import { cfg } from "@/lib/admin/config";
  *   (developer.wetravel.com/v3/reference/authentication, …/createpaymentlink)
  *
  * The key is set in Admin → Settings → Keys & email (or the server's .env) and
- * never reaches the browser. Without a key the site runs in "request" mode:
- * the booking is recorded and the office sends the link, or the trip's own
- * WeTravel checkout link (if one was added to the trip) is used.
+ * never reaches the browser. Without a key, Book Now opens the trip's own
+ * WeTravel checkout (if one was added to the trip), which asks for the date
+ * itself; trips without one use our form and the office sends the link.
  */
 
 const base = async () => ((await cfg("WETRAVEL_ENV")) === "sandbox" ? "https://api.demo.wetravel.to/v3" : "https://api.wetravel.com/v3");
 
 export const wetravelEnabled = async () => Boolean(await cfg("WETRAVEL_API_KEY"));
-
-/** Checkout addresses we're willing to send travellers to. */
-export const isWetravelUrl = (u: string | null | undefined): u is string => Boolean(u && /^https:\/\/([a-z0-9-]+\.)*(wetravel\.com|wetravel\.to)\//.test(u));
 
 /** The short-lived access token, reused until 5 minutes before it runs out. */
 let token: { sig: string; value: string; until: number } | null = null;

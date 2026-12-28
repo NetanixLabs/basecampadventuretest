@@ -14,7 +14,7 @@ export const metadata = meta({
 
 export default function CustomizeTripPage() {
   const trips: RequestTrip[] = getTripCards()
-    .map((t) => ({ slug: t.slug, title: t.title, days: t.days, price: t.price?.amount ?? null }))
+    .map((t) => ({ slug: t.slug, title: t.title, days: t.days }))
     .sort((a, b) => a.title.localeCompare(b.title));
 
   return (
@@ -28,7 +28,7 @@ export default function CustomizeTripPage() {
         crumbs={[{ name: "Customize your trip", path: "/customize-trip/" }]}
       />
       <section id="request" className="mx-auto max-w-site scroll-mt-28 px-4 py-14 sm:px-6 sm:py-20 lg:px-6">
-        <SectionHeading eyebrow="Four short steps" lines={["Start your", <Accent key="r">trip request.</Accent>]} />
+        <SectionHeading eyebrow="One short form" lines={["Start your", <Accent key="r">trip request.</Accent>]} />
         <div className="mt-10">
           <Suspense fallback={<div className="h-[36rem] rounded-2xl border border-line bg-card" />}>
             <TripRequest trips={trips} />

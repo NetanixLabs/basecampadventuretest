@@ -4,6 +4,7 @@ import { assertStepUp } from "@/lib/admin/step-up";
 
 import { audit } from "@/lib/admin/audit";
 import { CONFIG_KEYS, saveConfig, type ConfigKey } from "@/lib/admin/config";
+import { refreshSite, writeSettings } from "@/lib/admin/publish";
 import { newsletterBlocked, senderOptions, sendRaw } from "@/lib/admin/email/send";
 import { Denied, assertUser } from "@/lib/admin/guards";
 
@@ -36,6 +37,11 @@ export async function saveKeys(values: Partial<Record<ConfigKey, string | null>>
       }
     }
     await saveConfig(clean);
+    // Adding or removing the WeTravel key changes how Book Now works on every trip page.
+    if ("WETRAVEL_API_KEY" in clean) {
+      await writeSettings();
+      refreshSite();
+    }
     // Names only, never values.
     await audit(user.id, "settings.keys", "settings", null, Object.keys(clean).join(", "));
     return { ok: true, message: "Saved and encrypted." };

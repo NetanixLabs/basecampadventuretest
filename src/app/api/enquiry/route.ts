@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { clientIpFrom } from "@/lib/ip";
 import { z } from "zod";
+import { canReceiveMail } from "@/lib/server/email-domain";
 import { saveEnquiry } from "@/lib/server/sales";
 import { sourceFromCookie } from "@/lib/sources";
 import { rateLimited, reference } from "@/lib/server/store";
@@ -39,6 +40,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: parsed.error.issues[0]?.message ?? "Please check the form" }, { status: 400 });
   }
   if (parsed.data.website) return NextResponse.json({ ok: true, reference: "BCA-OK" });
+
+  // The customize form promises a reply by email, so the address has to work.
+  if (parsed.data.kind === "trip-request" && !(await canReceiveMail(parsed.data.email))) {
+    return NextResponse.json({ ok: false, field: "email", error: "This email address can't receive mail. Please check the part after the @." }, { status: 400 });
+  }
 
   const ref = reference("ENQ");
   const { website: _honeypot, ...data } = parsed.data;

@@ -1,6 +1,6 @@
 "use client";
 
-import { PayMethodChoice, usePayMethods, type PayMethod } from "@/components/pay-method";
+import { PayMethodChoice, paysNow, usePayMethods, type PayMethod } from "@/components/pay-method";
 import { tellTawk } from "@/lib/tawk";
 import Image from "@/components/image";
 import Link from "next/link";
@@ -37,9 +37,11 @@ export function Checkout({ trips }: { trips: CheckoutTrip[] }) {
   const [pax, setPax] = useState(Math.min(30, Math.max(1, Number(params.get("pax")) || 1)));
   const [plan, setPlan] = useState<"deposit" | "full">("deposit");
   const [step, setStep] = useState<1 | 2>(1);
-  const { methods: payMethods, preferred } = usePayMethods();
+  const payOptions = usePayMethods();
+  const { methods: payMethods, preferred } = payOptions;
   const [methodChoice, setMethod] = useState<PayMethod | null>(null);
   const method: PayMethod = methodChoice ?? preferred;
+  const now = paysNow(payOptions, method);
   const [form, setForm] = useState({ name: "", email: "", phone: "", country: "", notes: "", terms: false });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -146,7 +148,7 @@ export function Checkout({ trips }: { trips: CheckoutTrip[] }) {
           {[
             { n: 1, l: "Trip & dates" },
             { n: 2, l: "Traveller details" },
-            { n: 3, l: "Payment" },
+            { n: 3, l: now ? "Payment" : "Confirmation" },
           ].map((s, i) => (
             <li key={s.n} className="flex items-center gap-3">
               {i > 0 ? <span className="h-px w-6 bg-line sm:w-12" aria-hidden /> : null}
@@ -260,12 +262,12 @@ export function Checkout({ trips }: { trips: CheckoutTrip[] }) {
                 </button>
                 <button type="submit" disabled={!canPay || busy} className="bg-marigold text-pine-night flex flex-1 items-center justify-center gap-2 rounded-full py-4 font-bold transition-opacity disabled:opacity-40">
                   {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Lock className="size-4" aria-hidden />}
-                  Pay {usd(due)} securely
+                  {now ? `Pay ${usd(due)} securely` : "Send my booking"}
                 </button>
               </div>
               <div className="flex flex-col items-center gap-3 border-t border-line pt-5 text-center text-xs text-muted">
                 <PaymentMarks className="flex flex-wrap justify-center gap-2" />
-                <p className="flex items-center gap-1.5"><ShieldCheck className="text-moss size-4" aria-hidden /> Card details are entered on WeTravel&apos;s secure checkout. We never see or store them.</p>
+                <p className="flex items-center gap-1.5"><ShieldCheck className="text-moss size-4" aria-hidden /> {now ? "Card details are entered on WeTravel's secure checkout. We never see or store them." : "Nothing to pay yet: we confirm your trip and email you a secure payment link."}</p>
               </div>
             </motion.form>
           )}
@@ -293,7 +295,7 @@ export function Checkout({ trips }: { trips: CheckoutTrip[] }) {
               <dd className="font-display text-3xl font-black">{usd(total)}</dd>
             </div>
             <div className="bg-marigold-soft flex items-baseline justify-between rounded-xl px-4 py-3">
-              <dt className="font-semibold">Due today</dt>
+              <dt className="font-semibold">{now ? "Due today" : "To pay"}</dt>
               <dd className="font-display text-2xl font-black">{usd(due)}</dd>
             </div>
           </dl>

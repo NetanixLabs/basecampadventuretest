@@ -5,15 +5,20 @@ import { useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 
 export type PayMethod = "wetravel" | "hbl";
-type W = Window & { __BCA_PAY__?: { methods: PayMethod[]; preferred: PayMethod } };
+/** `live`: WeTravel is connected, so a booking can be paid straight away. */
+type Pay = { methods: PayMethod[]; preferred: PayMethod; live?: boolean };
+type W = Window & { __BCA_PAY__?: Pay };
 
-const DEFAULT = { methods: ["wetravel"] as PayMethod[], preferred: "wetravel" as PayMethod };
+const DEFAULT: Pay = { methods: ["wetravel"], preferred: "wetravel" };
 const noop = () => () => undefined;
 
 /** The office's payment options (Admin → Settings → Features → Payments), set in the page head. */
 export function usePayMethods() {
   return useSyncExternalStore(noop, () => ((window as W).__BCA_PAY__?.methods?.length ? (window as W).__BCA_PAY__! : DEFAULT), () => DEFAULT);
 }
+
+/** Whether the traveller pays right after the form, or the office emails the payment link. */
+export const paysNow = (pay: Pay, method: PayMethod) => method === "hbl" || pay.live !== false;
 
 /** Only shown when there is a real choice; matches the booking form's option cards. */
 export function PayMethodChoice({ value, onChange, methods }: { value: PayMethod; onChange: (m: PayMethod) => void; methods: PayMethod[] }) {

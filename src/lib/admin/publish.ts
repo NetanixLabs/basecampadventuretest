@@ -3,6 +3,7 @@ import { mkdir, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/admin/db";
+import { cfg } from "@/lib/admin/config";
 import { COLLECTIONS, SINGLETON_WRAP, SINGLETONS, TAXONOMY_KEYS, type CollectionDef } from "@/lib/admin/collections";
 
 /**
@@ -79,7 +80,9 @@ export async function writeRedirects() {
 /** Public settings the site reads (chat widget, analytics, contact details). */
 export async function writeSettings() {
   const rows = await db.setting.findMany({ where: { public: true, NOT: { key: { startsWith: "doc:" } } } });
-  await writeJson("settings", Object.fromEntries(rows.map((r) => [r.key, r.value])));
+  // Only whether WeTravel is connected, never the key: it decides how Book Now works.
+  const wetravelLive = Boolean(await cfg("WETRAVEL_API_KEY"));
+  await writeJson("settings", { ...Object.fromEntries(rows.map((r) => [r.key, r.value])), wetravelLive });
 }
 
 /** The list of gallery photos and their watermarked copies (src → copy), read by the gallery views. */

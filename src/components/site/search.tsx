@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, BookOpen, CornerDownLeft, FileText, Loader2, MapPin, Search, UserRound, X } from "lucide-react";
 import { Portal } from "@/components/portal";
+import { norm, parseTripQuery, searchTrips } from "@/lib/trip-search";
 import { cn } from "@/lib/utils";
 
 type Index = {
@@ -22,8 +23,6 @@ const BLOG_WORDS = "blog blogs journal article articles guide guides news";
 
 let cache: Promise<Index> | null = null;
 const load = () => (cache ??= fetch("/search-index.json").then((r) => r.json() as Promise<Index>));
-
-const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
 /** Every query word must appear; matches at the start of a word rank first. */
 function score(text: string, words: string[]) {
@@ -108,7 +107,9 @@ export function SiteSearch() {
         .map((t) => trip(t, 1));
     }
     const by = (a: Hit, b: Hit) => b.score - a.score || a.title.length - b.title.length;
-    const trips = index.trips.map((t) => trip(t, score(t[1], words) * 2 || score(`${t[1]} ${t[2]}`, words))).filter((h) => h.score > 0);
+    // Names, prices ("1249", "under 1000") and lengths ("12 days"), best first.
+    const short = [...index.trips].sort((a, b) => a[1].length - b[1].length);
+    const trips = searchTrips(short, parseTripQuery(q), (t) => ({ title: t[1], days: t[3], price: t[4] || null, text: t[2] })).trips.map((t) => trip(t, 1));
     const places: Hit[] = index.places.map((p) => ({ kind: "place" as const, href: p[0], title: p[1], sub: p[2], score: score(p[1], words) * 2 })).filter((h) => h.score > 0);
     const pages: Hit[] = index.pages
       .map((p) => ({ kind: "page" as const, href: p[0], title: p[1], sub: p[0], score: score(p[1], words) * 2 || score(`${p[1]} ${p[2]}`, words) * 1.5 }))
@@ -118,7 +119,7 @@ export function SiteSearch() {
       .map((p) => ({ kind: "post" as const, href: `/${p[0]}/`, title: p[1], sub: p[2] || "Travel guide", score: score(p[1], words) * 1.5 || score(p[2], words) * 0.6 || (blogWords ? 0.3 : 0) }))
       .filter((h) => h.score > 0);
     const team: Hit[] = index.team.map((m) => ({ kind: "team" as const, href: m[0], title: m[1], sub: m[2], score: score(`${m[1]} ${m[2]}`, words) })).filter((h) => h.score > 0);
-    return [...pages.sort(by).slice(0, 4), ...places.sort(by).slice(0, 3), ...trips.sort(by).slice(0, 8), ...posts.sort(by).slice(0, 6), ...team.sort(by).slice(0, 3)];
+    return [...pages.sort(by).slice(0, 4), ...places.sort(by).slice(0, 3), ...trips.slice(0, 8), ...posts.sort(by).slice(0, 6), ...team.sort(by).slice(0, 3)];
   }, [index, q]);
 
   const close = () => {
@@ -184,7 +185,7 @@ export function SiteSearch() {
                     setQ(e.target.value);
                     setSel(0);
                   }}
-                  placeholder="Search trips, places, guides and pages"
+                  placeholder="Search trips, prices, places and guides"
                   aria-label="Search"
                   aria-controls="search-results"
                   aria-activedescendant={hits[sel] ? `search-${sel}` : undefined}

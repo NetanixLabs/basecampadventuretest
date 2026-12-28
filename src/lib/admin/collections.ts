@@ -19,7 +19,7 @@ export type OptionSource = "trips" | "destinations" | "activities" | "categories
 type Base = { name: string; label: string; help?: string; required?: boolean; wide?: boolean };
 
 export type Field =
-  | (Base & { type: "text"; placeholder?: string; max?: number; mono?: boolean; /** Shows a photo picker; the field holds the photo's address. */ picker?: "image"; folder?: string })
+  | (Base & { type: "text"; placeholder?: string; max?: number; mono?: boolean; /** Ideas offered while typing; anything else can be typed too. */ suggest?: string[]; /** Shows what the trip page fills in by itself while the field is empty. */ auto?: "tripInfo"; /** Shows a photo picker; the field holds the photo's address. */ picker?: "image"; folder?: string })
   | (Base & { type: "textarea"; rows?: number; max?: number })
   | (Base & { type: "richtext"; minimal?: boolean })
   | (Base & { type: "number"; min?: number; max?: number; step?: number; suffix?: string })
@@ -141,6 +141,17 @@ const trips: CollectionDef = {
         { name: "activities", label: "Activities", type: "multiselect", source: "activities", wide: true },
         { name: "tags", label: "Trip tags", type: "multiselect", source: "tripTags", wide: true },
         {
+          name: "info", label: "Trip information box", type: "group", wide: true,
+          help: "The box near the top of the trip page (also in the PDF program). Type here to change what it says. Leave a field empty and the website fills it in from the trip itself, shown in grey.",
+          fields: [
+            { name: "type", label: "Trip type", type: "text", auto: "tripInfo", max: 60, suggest: ["Trekking", "Trekking & Peak Climbing", "Peak Climbing", "Expedition", "Luxury Lodge Trek", "Helicopter Tour", "Cultural Tour", "City Tour", "Day Tour", "Family Tour", "Wildlife Safari", "River Rafting", "Overland Tour", "Pilgrimage Tour"] },
+            { name: "season", label: "Best season", type: "text", auto: "tripInfo", max: 80, placeholder: "e.g. Spring and Autumn", suggest: ["Spring and Autumn", "Autumn and Spring", "All year round", "March to May, September to November"] },
+            { name: "start", label: "Start point", type: "text", auto: "tripInfo", max: 60, suggest: ["Kathmandu", "Pokhara", "Lukla", "Lhasa", "Paro"] },
+            { name: "end", label: "End point", type: "text", auto: "tripInfo", max: 60, suggest: ["Kathmandu", "Pokhara", "Lukla", "Lhasa", "Paro"] },
+            { name: "distance", label: "Total distance", type: "text", auto: "tripInfo", max: 60, placeholder: "e.g. 130 km / 80 miles" },
+          ],
+        },
+        {
           name: "facts", label: "Fact list (top of the page)", type: "repeater", itemLabel: "fact", titleField: "label", collapsed: true, wide: true,
           fields: [
             { name: "label", label: "Label", type: "text", placeholder: "Accommodation" },
@@ -155,7 +166,7 @@ const trips: CollectionDef = {
       fields: [
         {
           name: "wetravelUrl", label: "WeTravel checkout link (optional)", type: "text", mono: true, wide: true, placeholder: "https://www.wetravel.com/trips/…",
-          help: "Where the Pay button sends travellers when the WeTravel API key isn't set on the server. With the key, each booking gets its own WeTravel checkout with the exact price (including discount codes) and this link isn't needed.",
+          help: "While no WeTravel API key is set, Book Now opens this checkout directly, and the traveller picks the date, people and payment there (once). Make sure it's the right trip. With the key (Settings → Keys & email), travellers use our own form and this link isn't needed.",
         },
         {
           name: "price", label: "Price", type: "group", wide: true,

@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
+import { useSearchParams } from "next/navigation";
+import { useDeferredValue, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Compass, RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
 import { Portal } from "@/components/portal";
 import { TripCard } from "@/components/trip-card";
+import { hasOwnPage } from "@/lib/own-page";
+import { norm, parseTripQuery, searchTrips } from "@/lib/trip-search";
 import type { TripCard as Card } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -34,9 +36,9 @@ const SORTS = [
 ];
 
 export function TripExplorer({
-  trips,
-  regions,
-  activities,
+  trips: every,
+  regions: allRegions,
+  activities: allActivities,
   regionNames,
   lockRegion,
   lockActivity,
@@ -49,10 +51,7 @@ export function TripExplorer({
   lockRegion?: string;
   lockActivity?: string;
 }) {
-  const router = useRouter();
-  const pathname = usePathname();
   const params = useSearchParams();
-  const [, startTransition] = useTransition();
   const [sheet, setSheet] = useState(false);
 
   const state = {
@@ -63,42 +62,75 @@ export function TripExplorer({
     budget: params.get("budget") ?? "",
     sort: params.get("sort") ?? "popular",
   };
-  const [q, setQ] = useState(state.q);
+  // What is being typed shows results at once; the address follows a moment later.
+  // The typed text stays in charge until the address holds exactly the same.
+  const [typing, setTyping] = useState<string | null>(null);
+  if (typing !== null && typing === state.q) setTyping(null);
+  const q = typing ?? state.q;
+  const search = useDeferredValue(q);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
 
+  // Everything is already in the page, so filters change the address without asking the server.
+  const show = (next: URLSearchParams) => window.history.replaceState(null, "", `${window.location.pathname}${next.size ? `?${next}` : ""}`);
   const set = (patch: Partial<typeof state>) => {
-    const next = new URLSearchParams(params.toString());
+    const next = new URLSearchParams(window.location.search);
     for (const [k, v] of Object.entries(patch)) {
       if (v) next.set(k, v);
       else next.delete(k);
     }
     if (lockRegion) next.delete("region");
     if (lockActivity) next.delete("activity");
-    startTransition(() => router.replace(`${pathname}${next.size ? `?${next}` : ""}`, { scroll: false }));
+    show(next);
+  };
+  const setQ = (v: string, wait = 400) => {
+    clearTimeout(timer.current);
+    setTyping(v);
+    if (wait) timer.current = setTimeout(() => set({ q: v }), wait);
+    else set({ q: v });
+  };
+  const clearAll = () => {
+    clearTimeout(timer.current);
+    setTyping("");
+    show(new URLSearchParams());
   };
 
-  const results = useMemo(() => {
-    const needle = state.q.trim().toLowerCase();
+  const own = lockRegion || lockActivity ? every : every.filter((t) => !hasOwnPage(t));
+  const query = parseTripQuery(search);
+  // Asking for Bhutan or Tibet by name ("Lhasa") still finds those trips.
+  const titles = (list: Card[]) => norm(list.map((t) => `${t.title} ${regionNames[t.destinations[0]] ?? ""}`).join(" "));
+  const elsewhere = own.length < every.length && query.words.some((w) => !titles(own).includes(w) && titles(every).includes(w));
+  const trips = elsewhere ? every : own;
+  // Only choices that lead to a trip on this page, with the number they lead to.
+  const live = (opts: Opt[], field: "destinations" | "activities") => opts.map((o) => ({ ...o, count: own.filter((t) => t[field].includes(o.slug)).length })).filter((o) => o.count);
+  const regions = live(allRegions, "destinations");
+  const activities = live(allActivities, "activities");
+
+  const { results, hint } = (() => {
     const dur = DURATIONS.find((d) => d.v === state.days);
     const budget = Number(state.budget) || 0;
-    const list = trips.filter(
+    const names = (t: Card) => [...t.destinations.map((d) => regionNames[d]), ...t.activities.map((a) => allActivities.find((o) => o.slug === a)?.name)].join(" ");
+    const byFame = (a: Card, b: Card) => (b.rating?.count ?? 0) - (a.rating?.count ?? 0) || (b.price ? 1 : 0) - (a.price ? 1 : 0);
+    const fits = trips.filter(
       (t) =>
-        (!needle || t.title.toLowerCase().includes(needle) || t.summary.toLowerCase().includes(needle)) &&
         (!state.region || t.destinations.includes(state.region)) &&
         (!state.activity || state.activity.split(",").some((activity) => t.activities.includes(activity))) &&
         (!dur?.test || dur.test(t.days)) &&
         (!budget || (t.price && t.price.amount < budget)),
     );
+    const found = searchTrips(fits.sort(byFame), query, (t) => ({ title: t.title, days: t.days, price: t.price?.amount ?? null, text: `${names(t)} ${t.summary}` }));
     const price = (t: Card) => t.price?.amount ?? Number.POSITIVE_INFINITY;
     const sorters: Record<string, (a: Card, b: Card) => number> = {
-      popular: (a, b) => (b.rating?.count ?? 0) - (a.rating?.count ?? 0) || (b.price ? 1 : 0) - (a.price ? 1 : 0),
+      popular: byFame,
       "price-asc": (a, b) => price(a) - price(b),
       "price-desc": (a, b) => (b.price?.amount ?? -1) - (a.price?.amount ?? -1),
       "days-asc": (a, b) => a.days - b.days,
       "days-desc": (a, b) => b.days - a.days,
       altitude: (a, b) => (b.maxAltitude ?? 0) - (a.maxAltitude ?? 0),
     };
-    return [...list].sort(sorters[state.sort] ?? sorters.popular);
-  }, [trips, state.q, state.region, state.activity, state.days, state.budget, state.sort]);
+    // Popular first already, and a search in order of how well each trip fits.
+    return { results: state.sort === "popular" ? found.trips : [...found.trips].sort(sorters[state.sort] ?? byFame), hint: found.meaning };
+  })();
 
   const combinedActivity = state.activity.includes(",");
   const activityLabel = state.activity === "nepal-peak-climbing,expedition-in-nepal"
@@ -109,12 +141,12 @@ export function TripExplorer({
     !lockActivity && state.activity && { k: "activity", l: activityLabel },
     state.days && { k: "days", l: DURATIONS.find((d) => d.v === state.days)?.l },
     state.budget && { k: "budget", l: BUDGETS.find((b) => b.v === state.budget)?.l },
-    state.q && { k: "q", l: `“${state.q}”` },
+    state.q.trim() && { k: "q", l: `“${state.q.trim()}”` },
   ].filter(Boolean) as { k: keyof typeof state; l: string }[];
 
   const controls = (p: string) => (
     <div className="grid gap-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center">
-      {!lockActivity ? (
+      {!lockActivity && activities.length > 1 ? (
         <Select id={`${p}-activity`} label="Activity" value={state.activity} onChange={(v) => set({ activity: v })} options={[{ v: "", l: "All activities" }, ...(combinedActivity ? [{ v: state.activity, l: activityLabel }] : []), ...activities.map((a) => ({ v: a.slug, l: `${a.name} (${a.count})` }))]} />
       ) : null}
       <Select id={`${p}-days`} label="Duration" value={state.days} onChange={(v) => set({ days: v })} options={DURATIONS} />
@@ -132,22 +164,20 @@ export function TripExplorer({
             role="search"
             onSubmit={(e) => {
               e.preventDefault();
-              set({ q });
+              setQ(q, 0);
             }}
             className="relative flex-1 lg:max-w-sm"
           >
             <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted" aria-hidden />
-            <label htmlFor="f-q" className="sr-only">Search trips</label>
+            <label htmlFor="f-q" className="sr-only">Search trips by name, price or days</label>
             <input
               id="f-q"
               type="search"
               value={q}
-              onChange={(e) => {
-                setQ(e.target.value);
-                if (!e.target.value) set({ q: "" });
-              }}
-              onBlur={() => q !== state.q && set({ q })}
-              placeholder="Search Everest, Poon Hill, Island Peak…"
+              onChange={(e) => setQ(e.target.value)}
+              autoComplete="off"
+              enterKeyHint="search"
+              placeholder="Trip name or price, e.g. 1000"
               className="h-11 w-full rounded-xl border border-line bg-snow pr-4 pl-11 text-sm outline-none transition focus:border-pine focus:bg-card focus:ring-4 focus:ring-pine/10"
             />
           </form>
@@ -157,7 +187,7 @@ export function TripExplorer({
           </button>
         </div>
 
-        {!lockRegion ? (
+        {!lockRegion && regions.length > 1 ? (
           <div className="no-scrollbar mt-2 flex gap-1.5 overflow-x-auto" role="group" aria-label="Region">
             <Chip on={!state.region} onClick={() => set({ region: "" })}>All regions</Chip>
             {regions.map((r) => (
@@ -172,16 +202,16 @@ export function TripExplorer({
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted" aria-live="polite">
-          Showing <strong className="text-ink">{results.length}</strong> of {trips.length} trips
+          Showing <strong className="text-ink">{results.length}</strong> of {trips.length} trips{hint ? <span className="text-ink-soft"> · {hint}</span> : null}
         </p>
         {active.length ? (
           <div className="flex flex-wrap items-center gap-2">
             {active.map((a) => (
-              <button key={a.k} type="button" onClick={() => { if (a.k === "q") setQ(""); set({ [a.k]: "" }); }} className="inline-flex items-center gap-1.5 rounded-full bg-pine/10 px-3 py-1.5 text-sm font-medium text-pine">
+              <button key={a.k} type="button" onClick={() => (a.k === "q" ? setQ("", 0) : set({ [a.k]: "" }))} className="inline-flex items-center gap-1.5 rounded-full bg-pine/10 px-3 py-1.5 text-sm font-medium text-pine">
                 {a.l} <X className="size-3.5" aria-hidden />
               </button>
             ))}
-            <button type="button" onClick={() => { setQ(""); router.replace(pathname, { scroll: false }); }} className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink">
+            <button type="button" onClick={clearAll} className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink">
               <RotateCcw className="size-3.5" aria-hidden /> Clear all
             </button>
           </div>
@@ -189,14 +219,14 @@ export function TripExplorer({
       </div>
 
       {results.length ? (
-        <Results key={params.toString()} trips={results} regionNames={regionNames} />
+        <Results view={`${params}|${search}`} trips={results} regionNames={regionNames} />
       ) : (
         <div className="mt-10 flex flex-col items-center rounded-[2rem] border border-dashed border-line px-6 py-16 text-center">
           <Compass className="text-pine size-10" aria-hidden />
           <h2 className="font-display mt-4 text-4xl font-black uppercase">A different route?</h2>
           <p className="mt-2 max-w-md text-ink-soft">Try a wider budget or duration, or let us put together a trip for you.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <button type="button" onClick={() => { setQ(""); router.replace(pathname, { scroll: false }); }} className="rounded-full border border-line bg-card px-6 py-3 font-semibold">Show all trips</button>
+            <button type="button" onClick={clearAll} className="rounded-full border border-line bg-card px-6 py-3 font-semibold">Show all trips</button>
             <Link href="/customize-trip/" className="bg-pine inline-flex items-center gap-2 rounded-full px-6 py-3 font-semibold text-white">
               Plan a custom trip <ArrowRight className="size-4" aria-hidden />
             </Link>
@@ -265,30 +295,22 @@ function Select({ id, label, value, onChange, options }: { id: string; label: st
 }
 
 /** The matching trips, twelve at a time. All are in the page; the rest stay folded until "Show more". */
-function Results({ trips, regionNames }: { trips: Card[]; regionNames: Record<string, string> }) {
-  const [shown, setShown] = useState(12);
+function Results({ trips, view, regionNames }: { trips: Card[]; /** Changes with the filters, which folds the list again. Cards that stay keep their photos. */ view: string; regionNames: Record<string, string> }) {
+  const [more, setMore] = useState({ view, n: 12 });
+  const shown = more.view === view ? more.n : 12;
   const left = trips.length - shown;
   return (
     <>
-      <motion.div layout className="mt-8 package-grid-gap grid sm:grid-cols-2 lg:grid-cols-4">
-        <AnimatePresence mode="popLayout" initial={false}>
-          {trips.slice(0, shown).map((t, i) => (
-            <motion.div
-              key={t.slug}
-              layout
-              initial={{ opacity: 0, scale: 0.94, y: 24 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.92 }}
-              transition={{ duration: 0.45, delay: Math.min(i % 12, 8) * 0.03, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <TripCard trip={t} regionName={regionNames[t.destinations[0]]} priority={i < 3} />
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </motion.div>
+      <div className="mt-8 package-grid-gap grid sm:grid-cols-2 lg:grid-cols-4">
+        {trips.slice(0, shown).map((t, i) => (
+          <div key={t.slug} className="transition-opacity duration-300 starting:opacity-0">
+            <TripCard trip={t} regionName={regionNames[t.destinations[0]]} priority={i < 3} />
+          </div>
+        ))}
+      </div>
       {left > 0 ? (
         <div className="mt-10 flex flex-col items-center gap-2">
-          <button type="button" onClick={() => setShown((n) => n + 12)} className="hover:border-pine inline-flex items-center gap-2 rounded-lg border border-line bg-card px-6 py-3.5 text-sm font-bold transition-colors">
+          <button type="button" onClick={() => setMore({ view, n: shown + 12 })} className="hover:border-pine inline-flex items-center gap-2 rounded-lg border border-line bg-card px-6 py-3.5 text-sm font-bold transition-colors">
             Show {Math.min(12, left)} more trips
           </button>
           <p className="text-xs text-muted">

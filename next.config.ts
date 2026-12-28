@@ -104,6 +104,11 @@ const nextConfig: NextConfig = {
       { source: "/nepal/kathmandu-nagarkot-tour/", destination: "/trip/kathmandu-and-nagarkot-tour/", permanent: true },
       { source: "/trip/narphu-valley-trek/", destination: "/trip/nar-phu-valley-and-thorang-la-pass-trek/", permanent: true },
       { source: "/trip/jiri-to-everest-base-camp-trek/", destination: "/trip/jiri-everest-base-camp-trek/", permanent: true },
+      // Bhutan and Tibet left the filter page for their own pages; shared filter links follow.
+      ...["bhutan", "tibet"].flatMap((c) => [
+        { source: "/trip/", has: [{ type: "query" as const, key: "region", value: c }], destination: `/destinations/${c}/`, permanent: true },
+        { source: "/trip/", has: [{ type: "query" as const, key: "activity", value: `tours-in-${c}` }], destination: `/destinations/${c}/`, permanent: true },
+      ]),
       // The catch-all WordPress category: its posts are all in the journal.
       { source: "/category/uncategorized/:path*", destination: "/blogs/", permanent: true },
       // Yoast / WordPress sitemaps that Search Console still has on file.

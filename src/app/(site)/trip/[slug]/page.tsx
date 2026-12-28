@@ -20,7 +20,7 @@ import { Itinerary } from "@/components/trip/itinerary";
 import { SectionNav } from "@/components/trip/section-nav";
 import { TripModals } from "@/components/trip/trip-modals";
 import { TripCard } from "@/components/trip-card";
-import { getActivity, getDestination, getGuidesForRegion, getRelatedTrips, getSiteCopy, getTravellerPhotos, getTrip, getEquipment, galleryPhoto, getTripInfo, getTrips, getVideosForTrip } from "@/lib/content";
+import { directCheckout, getActivity, getDestination, getGuidesForRegion, getRelatedTrips, getSiteCopy, getTravellerPhotos, getTrip, getEquipment, galleryPhoto, getTripInfo, getTrips, getVideosForTrip } from "@/lib/content";
 import type { InfoKey } from "@/lib/trip-info";
 import { meta, tripKeywords, tripLd, tripLead, videoLd } from "@/lib/seo";
 import { YouTube } from "@/components/video";
@@ -448,7 +448,7 @@ export default async function TripPage({ params }: Props) {
 
       <div className="h-20 lg:hidden" aria-hidden />
       <MobileBookingBar slug={trip.slug} title={trip.title} price={trip.price} />
-      <TripModals trip={{ slug: trip.slug, title: trip.title, days: trip.days, price: trip.price, cover: trip.cover }} />
+      <TripModals trip={{ slug: trip.slug, title: trip.title, days: trip.days, price: trip.price, cover: trip.cover, checkoutUrl: directCheckout(trip) }} />
       <JsonLd data={tripLd(trip, galleryPhoto)} />
     </>
   );

@@ -7,7 +7,7 @@ import { Integrations } from "@/components/site/integrations";
 import { WhatsappFab } from "@/components/site/whatsapp-fab";
 import { ShortlistBar } from "@/components/shortlist";
 import { Visit } from "@/components/visit";
-import { getFeatures, getPublicSettings } from "@/lib/content";
+import { getFeatures, getPublicSettings, wetravelLive } from "@/lib/content";
 import { organizationLd, websiteLd } from "@/lib/seo";
 import { site } from "@/lib/site";
 
@@ -24,7 +24,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   const p = getFeatures().payments;
   const c = getFeatures().currency;
   const fx = c.enabled ? { EUR: Number(c.eur), GBP: Number(c.gbp), AUD: Number(c.aud) } : null;
-  const pay = { methods: [...(p.wetravel ? ["wetravel"] : []), ...(p.hbl ? ["hbl"] : [])], preferred: p.preferred };
+  const pay = { methods: [...(p.wetravel ? ["wetravel"] : []), ...(p.hbl ? ["hbl"] : [])], preferred: p.preferred, live: wetravelLive() };
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: `window.__BCA_PAY__=${JSON.stringify(pay)}${fx ? `;window.__BCA_FX__=${JSON.stringify(fx)}` : ""}` }} />

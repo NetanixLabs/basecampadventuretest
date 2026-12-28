@@ -5,6 +5,8 @@ import { useId, useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, ChevronDown, Copy, GripVertical, Plus, Trash2, X } from "lucide-react";
 import type { Field, Option, OptionSource } from "@/lib/admin/collections";
 import { getPath, setPath } from "@/lib/admin/paths";
+import { tripInfo } from "@/lib/trip-info";
+import type { Trip } from "@/lib/types";
 import { inputClass, Label } from "@/components/admin/ui";
 import { Info } from "@/components/admin/info";
 import { ImageField, GalleryField, ImagePathField } from "@/components/admin/form/media-field";
@@ -14,6 +16,23 @@ import { cn } from "@/lib/utils";
 
 type Data = Record<string, unknown>;
 export type Ctx = { options: Partial<Record<OptionSource, Option[]>>; data: Data; siteUrl: string; urlPattern: string | null };
+
+/** What the "Trip information" box says by itself for the trip being edited, worked out once per change. */
+const autoInfo = new WeakMap<Data, Record<string, string>>();
+function automatic(ctx: Ctx, name: string) {
+  let found = autoInfo.get(ctx.data);
+  if (!found) {
+    const nameOf = (source: OptionSource, v: unknown) => ctx.options[source]?.find((o) => o.value === (Array.isArray(v) ? v[0] : null))?.label ?? null;
+    try {
+      const items = tripInfo({ ...ctx.data, info: null } as unknown as Trip, { region: nameOf("destinations", ctx.data.destinations), activity: nameOf("activities", ctx.data.activities) });
+      found = Object.fromEntries(items.map((i) => [i.key, i.value]));
+    } catch {
+      found = {}; // a half-filled new trip
+    }
+    autoInfo.set(ctx.data, found);
+  }
+  return found[name];
+}
 
 export function Fields({ fields, value, onChange, ctx }: { fields: Field[]; value: Data; onChange: (v: Data) => void; ctx: Ctx }) {
   return (
@@ -42,7 +61,8 @@ export function FieldView({ field: f, value, onChange, ctx }: { field: Field; va
       return (
         <div>
           {label}
-          <input id={id} value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} placeholder={f.placeholder} maxLength={f.max} required={f.required} className={cn(inputClass, f.mono && "font-mono text-[13px]")} />
+          <input id={id} value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} placeholder={(f.auto && automatic(ctx, f.name)) || f.placeholder} maxLength={f.max} required={f.required} list={f.suggest ? `${id}-ideas` : undefined} className={cn(inputClass, f.mono && "font-mono text-[13px]")} />
+          {f.suggest ? <datalist id={`${id}-ideas`}>{f.suggest.map((s) => <option key={s} value={s} />)}</datalist> : null}
         </div>
       );
     case "textarea":

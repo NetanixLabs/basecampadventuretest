@@ -2,9 +2,10 @@ import type { Trip } from "@/lib/types";
 
 /**
  * "Trip information": the ten fields the company asked for, in their order.
- * Each one shows only when there is a real value for it, from the trip's own
- * data, its itinerary or its text, or from the admin's overrides
- * (src/content/trip-info.json, where `hidden` switches a field off).
+ * Each one shows only when there is a real value for it: what the office typed
+ * in the trip editor (`trip.info`), else the trip's own data, its itinerary or
+ * its text. src/content/trip-info.json can still override a field or, with
+ * `hidden`, switch it off.
  */
 
 export type InfoKey = "duration" | "start" | "end" | "altitude" | "group" | "distance" | "difficulty" | "destination" | "type" | "season";
@@ -26,7 +27,7 @@ const LABELS: Record<InfoKey, string> = {
 
 const DIFFICULTY: Record<string, string> = { easy: "Easy", medium: "Moderate", moderate: "Moderate", hard: "Challenging", extreme: "Strenuous" };
 const plain = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ");
-const fact = (trip: Trip, label: RegExp) => trip.facts.find((f) => label.test(f.label))?.value?.trim() || null;
+const fact = (trip: Trip, label: RegExp) => (trip.facts ?? []).find((f) => label.test(f.label))?.value?.trim() || null;
 
 /** Towns a trip can start or end in, as they are written in the itineraries. */
 const PLACES: [RegExp, string][] = [
@@ -76,11 +77,12 @@ export function tripInfo(trip: Trip, ctx: { region?: string | null; activity?: s
     distance: null,
     difficulty: trip.difficulty ? (DIFFICULTY[trip.difficulty] ?? trip.difficulty) : null,
     destination: fact(trip, /destination/i) ?? ctx.region ?? null,
-    type: ctx.activity ?? null,
+    type: fact(trip, /^\s*(trip|tour)\s*type\s*$/i) ?? ctx.activity ?? null,
     season: bestSeason(trip),
   };
+  const typed: Partial<Record<InfoKey, string>> = trip.info ?? {};
   return (Object.keys(LABELS) as InfoKey[])
     .filter((k) => !o.hidden?.includes(k))
-    .map((k) => ({ key: k, label: LABELS[k], value: (o[k] ?? derived[k] ?? "").trim() }))
+    .map((k) => ({ key: k, label: LABELS[k], value: (typed[k]?.trim() || o[k] || derived[k] || "").trim() }))
     .filter((x) => x.value);
 }

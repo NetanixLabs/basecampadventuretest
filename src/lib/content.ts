@@ -5,6 +5,7 @@ import { withHomeDefaults } from "@/lib/home-copy";
 import { withSiteCopyDefaults } from "@/lib/site-copy";
 import { resolveOldPath } from "@/lib/redirects";
 import { tripInfo, type InfoOverrides } from "@/lib/trip-info";
+import { isWetravelUrl } from "@/lib/wetravel-url";
 import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { cache } from "react";
@@ -514,6 +515,21 @@ export const getHomeCopy = () => withHomeDefaults(load<Parameters<typeof withHom
 
 /** Feature switches published from the admin (languages, portal link…). */
 export const getFeatures = () => withFeatureDefaults(getPublicSettings().features);
+
+/** Whether WeTravel is connected (Partner API key set), so each booking gets its own payment page. */
+export const wetravelLive = () => Boolean(process.env.WETRAVEL_API_KEY) || getPublicSettings().wetravelLive === true;
+
+/**
+ * The trip's own WeTravel checkout, when Book Now should open it directly.
+ * That page asks for the date, the travellers and the payment itself, so our
+ * form would only ask the same things twice. Once WeTravel is connected (or
+ * the bank is offered too) our form is used, and the payment page that follows
+ * already has the date and the amount.
+ */
+export function directCheckout(trip: Trip) {
+  const p = getFeatures().payments;
+  return p.wetravel && !p.hbl && !wetravelLive() && isWetravelUrl(trip.wetravelUrl) ? trip.wetravelUrl : null;
+}
 
 /**
  * Gallery photos carry the logo watermark: each one is swapped for its

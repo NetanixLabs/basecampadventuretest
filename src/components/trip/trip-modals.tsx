@@ -1,10 +1,10 @@
 "use client";
 
-import { PayMethodChoice, usePayMethods, type PayMethod } from "@/components/pay-method";
+import { PayMethodChoice, paysNow, usePayMethods, type PayMethod } from "@/components/pay-method";
 import { tellTawk } from "@/lib/tawk";
 import Image from "@/components/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, CircleCheckBig, Loader2, Lock, Minus, Plus, Send, ShieldCheck, X } from "lucide-react";
 import { PaymentMarks } from "@/components/icons";
@@ -32,7 +32,7 @@ const useModal = () =>
     () => null,
   );
 
-export type ModalTrip = { slug: string; title: string; days: number; price: Price | null; cover: Img | null };
+export type ModalTrip = { slug: string; title: string; days: number; price: Price | null; cover: Img | null; /** The trip's own WeTravel checkout, when Book Now goes straight there. */ checkoutUrl?: string | null };
 
 const DEPOSIT = 0.2;
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -168,9 +168,11 @@ function BookingFlow({ trip, onClose }: { trip: ModalTrip; onClose: () => void }
   const total = each * pax;
   const due = plan === "deposit" ? Math.round(total * DEPOSIT * 100) / 100 : total;
   const end = date ? new Date(new Date(`${date}T00:00:00`).getTime() + (trip.days - 1) * 86400000) : null;
-  const { methods: payMethods, preferred } = usePayMethods();
+  const payOptions = usePayMethods();
+  const { methods: payMethods, preferred } = payOptions;
   const [methodChoice, setMethod] = useState<PayMethod | null>(null);
   const method: PayMethod = methodChoice ?? preferred;
+  const now = paysNow(payOptions, method);
   const okDetails = f.name.trim().length > 1 && /\S+@\S+\.\S+/.test(f.email) && f.phone.trim().length > 5 && f.country;
 
   const pay = async () => {
@@ -190,7 +192,7 @@ function BookingFlow({ trip, onClose }: { trip: ModalTrip; onClose: () => void }
     }
   };
 
-  const steps = ["Date & travellers", "Your details", "Review & pay"];
+  const steps = ["Date & travellers", "Your details", now ? "Review & pay" : "Review & send"];
 
   if (done) {
     return (
@@ -321,7 +323,7 @@ function BookingFlow({ trip, onClose }: { trip: ModalTrip; onClose: () => void }
                       <input type="radio" name="bm-plan" checked={plan === p} onChange={() => setPlan(p)} className="mt-1 accent-[var(--pine)]" />
                       <span>
                         <span className="block font-bold">{p === "deposit" ? `Pay ${DEPOSIT * 100}% deposit` : "Pay in full"}</span>
-                        <span className="block text-sm text-muted">{p === "deposit" ? `${usd(Math.round(total * DEPOSIT))} now` : `${usd(total)} now`}</span>
+                        <span className="block text-sm text-muted">{p === "deposit" ? usd(Math.round(total * DEPOSIT * 100) / 100) : usd(total)}{now ? " now" : ""}</span>
                       </span>
                     </label>
                   ))}
@@ -331,7 +333,7 @@ function BookingFlow({ trip, onClose }: { trip: ModalTrip; onClose: () => void }
                   <div className="flex justify-between"><dt className="text-muted">Dates</dt><dd className="font-semibold">{date && end ? `${new Date(`${date}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" })} – ${end.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : ""}</dd></div>
                   <div className="flex justify-between"><dt className="text-muted">Travellers</dt><dd className="font-semibold">{pax} × {usd(each)}</dd></div>
                   <div className="flex justify-between"><dt className="text-muted">Lead traveller</dt><dd className="font-semibold">{f.name}</dd></div>
-                  <div className="flex items-baseline justify-between border-t border-line pt-2"><dt className="font-semibold">Due now</dt><dd className="font-display text-3xl font-black">{usd(due)}</dd></div>
+                  <div className="flex items-baseline justify-between border-t border-line pt-2"><dt className="font-semibold">{now ? "Due now" : "To pay"}</dt><dd className="font-display text-3xl font-black">{usd(due)}</dd></div>
                 </dl>
                 <PayMethodChoice value={method} onChange={setMethod} methods={payMethods} />
                 <label className="flex cursor-pointer gap-3 text-sm text-ink-soft">
@@ -343,7 +345,7 @@ function BookingFlow({ trip, onClose }: { trip: ModalTrip; onClose: () => void }
                 {error ? <p role="alert" className="rounded-xl bg-crimson/10 px-4 py-3 text-sm font-medium text-crimson">{error}</p> : null}
                 <div className="flex flex-col items-center gap-2 pt-1 text-center text-xs text-muted">
                   <PaymentMarks className="flex flex-wrap justify-center gap-1.5" />
-                  <p className="flex items-center gap-1.5"><ShieldCheck className="text-moss size-4" aria-hidden /> Card payment on WeTravel&apos;s secure checkout.</p>
+                  <p className="flex items-center gap-1.5"><ShieldCheck className="text-moss size-4" aria-hidden /> {now ? "Card payment on WeTravel's secure checkout." : "Nothing to pay yet: we confirm your trip and email you a secure payment link."}</p>
                 </div>
               </div>
             ) : null}
@@ -374,12 +376,33 @@ function BookingFlow({ trip, onClose }: { trip: ModalTrip; onClose: () => void }
             </button>
           ) : (
             <button type="button" disabled={!f.terms || busy} onClick={pay} className="bg-marigold text-pine-night inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold transition-opacity disabled:opacity-40">
-              {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Lock className="size-4" aria-hidden />} Pay {usd(due)}
+              {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : now ? <Lock className="size-4" aria-hidden /> : <Send className="size-4" aria-hidden />} {now ? `Pay ${usd(due)}` : "Send my booking"}
             </button>
           )}
         </div>
       </div>
     </>
+  );
+}
+
+/* ------------------------------------------------------------------ straight to the trip's WeTravel checkout */
+
+function Leaving({ url, onClose }: { url: string; onClose: () => void }) {
+  useEffect(() => {
+    // Coming back with the browser's Back button: the page is as it was, without this window.
+    const back = (e: PageTransitionEvent) => e.persisted && onClose();
+    window.addEventListener("pageshow", back);
+    window.location.assign(url);
+    return () => window.removeEventListener("pageshow", back);
+  }, [url, onClose]);
+  return (
+    <div className="flex flex-col items-center px-6 pt-10 pb-8 text-center">
+      <span className="bg-moss/15 text-moss grid size-16 place-items-center rounded-full"><Loader2 className="size-8 animate-spin" aria-hidden /></span>
+      <h2 className="font-display mt-5 text-3xl leading-tight font-black uppercase">Opening secure booking</h2>
+      <p className="mt-3 max-w-sm text-ink-soft">Choose your date, travellers and payment on the next page. It all happens there, in one place.</p>
+      <p className="mt-5 flex items-center gap-1.5 text-sm text-muted"><ShieldCheck className="text-moss size-4 shrink-0" aria-hidden /> Secure checkout by WeTravel</p>
+      <a href={url} className="text-pine mt-5 text-sm font-bold underline">Not opening? Continue to booking</a>
+    </div>
   );
 }
 
@@ -485,7 +508,7 @@ export function CountrySelect({ id, value, onChange, required }: { id: string; v
 /** Mounted once on the trip page; opened by the booking card and the mobile bar. */
 export function TripModals({ trip }: { trip: ModalTrip }) {
   const modal = useModal();
-  const close = () => openTripModal(null);
+  const close = useCallback(() => openTripModal(null), []);
   // Links from the translated pages arrive as /trip/<slug>/#book and open the booking form.
   useEffect(() => {
     if (window.location.hash === "#book") {
@@ -496,7 +519,12 @@ export function TripModals({ trip }: { trip: ModalTrip }) {
   return (
     <Portal>
       <AnimatePresence>
-        {modal === "book" && trip.price ? (
+        {modal === "book" && trip.price && trip.checkoutUrl ? (
+          <Sheet key="leaving" title="Opening secure booking" onClose={close}>
+            <Leaving url={trip.checkoutUrl} onClose={close} />
+          </Sheet>
+        ) : null}
+        {modal === "book" && trip.price && !trip.checkoutUrl ? (
           <Sheet key="book" title={`Book ${trip.title}`} onClose={close} wide>
             <BookingFlow trip={trip} onClose={close} />
           </Sheet>
