@@ -92,7 +92,7 @@ export function BookingCard({ slug, title, price, copy = SITE_COPY_DEFAULTS.book
 /** Pinned to the bottom of the screen on phones. */
 export function MobileBookingBar({ price }: { slug: string; title: string; price: Price | null }) {
   return (
-    <div className="glass pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line px-4 pt-3 lg:hidden">
+    <div data-booking-bar className="glass pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line px-4 pt-3 lg:hidden">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           {price ? (

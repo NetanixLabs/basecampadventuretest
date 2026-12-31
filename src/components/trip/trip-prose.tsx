@@ -1,4 +1,5 @@
 import charts from "@/content/trek-chart-images.json";
+import { fitHeadings } from "@/lib/fit-title";
 
 type Props = { html: string; className?: string };
 
@@ -11,5 +12,5 @@ export function TripProse({ html, className = "" }: Props) {
     if (!chart) return image;
     return image.replace(/\bsrc="[^"]+"/, `src="${chart.src}"`).replace(/\sclass="[^"]*"/, "").replace(/\s*\/?\s*>$/, ' class="trip-original-chart"/>');
   });
-  return <div className={`prose-trail ${className}`} dangerouslySetInnerHTML={{ __html: content }} />;
+  return <div className={`prose-trail ${className}`} dangerouslySetInnerHTML={{ __html: fitHeadings(content) }} />;
 }

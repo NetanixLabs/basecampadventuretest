@@ -8,6 +8,7 @@ import { JsonLd } from "@/components/json-ld";
 import { TripSlider } from "@/components/trip/trip-slider";
 import { getTrip, getTrips } from "@/lib/content";
 import { CHART_WORDS, DIFFICULTY, LANG_NAMES, UI, tripAlternates, tripLangs, tripPath, translation, type Lang } from "@/lib/i18n";
+import { fitTitle } from "@/lib/fit-title";
 import { missing } from "@/lib/not-found";
 import { abs, bareTitle, breadcrumbLd, tripLd } from "@/lib/seo";
 import { site, whatsappHref } from "@/lib/site";
@@ -66,9 +67,9 @@ export async function LocalizedTrip({ lang, params }: { lang: Lang; params: Prom
             <Link href="/trip/" className="hover:text-pine">{w.trips}</Link> <span aria-hidden>/</span> <span className="text-ink">{tr.title}</span>
           </nav>
           <div className="mt-6 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-4xl">
-              <h1 className="font-display text-[clamp(2.2rem,5vw,4.2rem)] leading-[1.03] text-ink">{tr.title}</h1>
-              <p className="mt-4 text-lg text-ink-soft">{tr.summary}</p>
+            <div className="@container min-w-0 lg:flex-1">
+              <h1 style={fitTitle(tr.title, "clamp(2.2rem, 5vw, 4.2rem)")} className="font-display text-[clamp(2.2rem,5vw,4.2rem)] leading-[1.03] text-ink">{tr.title}</h1>
+              <p className="mt-4 max-w-4xl text-lg text-ink-soft">{tr.summary}</p>
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-3">
               {trip.rating ? <span className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3.5 py-2.5 text-sm font-semibold"><Star className="fill-marigold text-marigold size-4" aria-hidden /> {trip.rating.value.toFixed(1)} · {trip.rating.count} {w.reviews}</span> : null}

@@ -184,6 +184,8 @@
   /* Browsers size fieldsets to their content by default; let them shrink like any box. */
   fieldset { min-width: 0; }
   html {
+    /* Phones: just above a trip's booking bar, however tall the iPhone's bottom strip makes it. */
+    --above-bar: calc(5.8rem + max(0.75rem, env(safe-area-inset-bottom)));
     color-scheme: light;
     transition: background-color 400ms ease;
     -webkit-text-size-adjust: 100%;
@@ -199,8 +201,9 @@
     text-rendering: optimizeLegibility;
     overflow-wrap: break-word;
   }
+  /* Titles use the full width of their line before they break. */
   h1, h2, h3 {
-    text-wrap: balance;
+    text-wrap: pretty;
   }
   p {
     text-wrap: pretty;
@@ -352,6 +355,11 @@
   .pb-safe { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
 }
 
+/* tawk.to fixes its bubble 16px from the bottom when it loads; on trip pages it moves above the booking bar. */
+@media (max-width: 1023px) {
+  body:has([data-booking-bar]) :is(#min-widget, #message-preview) > iframe { translate: 0 calc(1rem - var(--above-bar)); }
+}
+
 /* ---------------------------------------------------------------------------
    Long-form content imported from WordPress (trip overviews, guides, pages).
 --------------------------------------------------------------------------- */
@@ -366,28 +374,37 @@
   width: 100%;
   max-width: none;
 }
-.trip-detail-content .prose-trail p {
-  text-align: justify;
+/* Straight right edge only where lines are long; on phones it tears gaps between the words. */
+@media (min-width: 1024px) {
+  .trip-detail-content .prose-trail > p { text-align: justify; }
 }
 .prose-trail > * + * { margin-top: 1.1em; }
 .prose-trail h2 {
   font-family: var(--font-display);
   color: var(--ink);
-  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  font-size: clamp(1.35rem, 0.95rem + 1.7vw, 2rem);
   font-weight: 700;
   line-height: 1.15;
   margin-top: 2em;
   scroll-margin-top: 9rem;
   letter-spacing: -0.03em;
 }
+/* A long heading shrinks a little to stay on one line (--letters: fitHeadings in src/lib/fit-title.ts). */
+@media (min-width: 768px) {
+  .prose-trail h2[style*="--letters"] {
+    font-size: max(1.25rem, min(clamp(1.35rem, 0.95rem + 1.7vw, 2rem), calc(min(100cqw, var(--prose-line, 72ch)) / (var(--letters) * 0.52))));
+  }
+  .trip-detail-content .prose-trail { --prose-line: 100cqw; }
+}
 .prose-trail h3 {
   color: var(--ink);
-  font-size: 1.25rem;
+  font-size: clamp(1.125rem, 1rem + 0.6vw, 1.25rem);
+  line-height: 1.35;
   font-weight: 750;
   margin-top: 1.8em;
   scroll-margin-top: 7rem;
 }
-.prose-trail h4 { color: var(--ink); font-weight: 700; margin-top: 1.5em; }
+.prose-trail h4 { color: var(--ink); font-weight: 700; line-height: 1.4; margin-top: 1.5em; }
 .prose-trail a { color: var(--pine); font-weight: 600; text-decoration: underline; text-decoration-color: color-mix(in oklch, var(--pine) 35%, transparent); text-underline-offset: 3px; }
 .prose-trail a:hover { text-decoration-color: var(--marigold); }
 .prose-trail strong { color: var(--ink); font-weight: 700; }

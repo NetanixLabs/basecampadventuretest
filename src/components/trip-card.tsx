@@ -105,7 +105,7 @@ export function TripCard({
             <span className="truncate">{regionName ?? "Nepal"}</span>
             <span className="shrink-0">{trip.days} {trip.days === 1 ? "day" : "days"}</span>
           </div>
-          <h3 className="font-display mt-2 line-clamp-2 text-[1.12rem] leading-snug tracking-[-0.03em] text-ink transition-colors group-hover:text-pine">
+          <h3 className="font-display mt-2 -mb-[0.14em] line-clamp-2 pb-[0.14em] text-[1.12rem] leading-snug tracking-[-0.03em] text-ink transition-colors group-hover:text-pine">
             {trip.title}
           </h3>
           {trip.rating ? (

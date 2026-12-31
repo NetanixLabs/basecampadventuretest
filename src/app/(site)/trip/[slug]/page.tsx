@@ -28,7 +28,8 @@ import { Flag as CountryFlag } from "@/components/flag";
 import { ReviewText } from "@/components/review-text";
 import { reviewer } from "@/lib/reviewer";
 import { whatsappHref } from "@/lib/site";
-import { formatDate } from "@/lib/utils";
+import { fitTitle } from "@/lib/fit-title";
+import { cn, formatDate } from "@/lib/utils";
 import { costTitle } from "@/lib/cost-title";
 import { Equipment } from "@/components/trip/equipment";
 import { LangSwitch } from "@/components/trip/localized-trip";
@@ -179,8 +180,11 @@ export default async function TripPage({ params }: Props) {
           <Reveal y={8} delay={0.05}>
             <p className="eyebrow text-pine mt-7">{[region?.name, activity?.name].filter(Boolean).join(" · ")}</p>
           </Reveal>
-          <div className="mt-3 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <h1 className="font-display max-w-4xl text-[clamp(2.2rem,5vw,4.2rem)] leading-[1.03] text-ink">{trip.title}</h1>
+          {/* The title stays on one line; a long one gets the whole row, with the buttons below it. */}
+          <div className={cn("mt-3 flex flex-col gap-5", trip.title.length <= 42 && "lg:flex-row lg:items-end lg:justify-between")}>
+            <div className="@container min-w-0 lg:flex-1">
+              <h1 style={fitTitle(trip.title, "clamp(2.2rem, 5vw, 4.2rem)")} className="font-display text-[clamp(2.2rem,5vw,4.2rem)] leading-[1.03] text-ink">{trip.title}</h1>
+            </div>
             <Reveal y={10} delay={0.2} className="flex shrink-0 flex-wrap items-center gap-3">
               {trip.rating ? (
                 <a href="#reviews" className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3.5 py-2.5 text-sm font-semibold">
@@ -223,7 +227,7 @@ export default async function TripPage({ params }: Props) {
       <SectionNav items={nav} price={trip.price} />
 
       <div className="mx-auto grid max-w-site gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-16 lg:px-6">
-        <article className="trip-detail-content min-w-0 space-y-20 xl:px-[clamp(2rem,4.7vw,6rem)]">
+        <article className="@container trip-detail-content min-w-0 space-y-20 xl:px-[clamp(2rem,4.7vw,6rem)]">
           <section id="overview" className="scroll-mt-40">
             <p className="eyebrow text-pine">Overview</p>
             {trip.highlights.length ? (

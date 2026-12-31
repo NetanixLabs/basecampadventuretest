@@ -43,9 +43,8 @@ export function SiteFooter() {
         <div className="mx-auto flex max-w-site flex-col gap-8 px-4 py-14 sm:px-6 lg:flex-row lg:items-end lg:justify-between lg:px-6 lg:py-16">
           <div>
             <p className="eyebrow text-pine"><Tr>{copy.plan.eyebrow}</Tr></p>
-            <h2 className="font-display mt-3 text-[clamp(2.4rem,5vw,4rem)] leading-[1.02] text-ink">
-              <Tr>{copy.plan.heading}</Tr>
-              <br />
+            <h2 className="font-display mt-3 text-[clamp(2.05rem,5vw,4rem)] leading-[1.02] text-ink">
+              <Tr>{copy.plan.heading}</Tr>{" "}
               <span className="accent-word"><Tr>{copy.plan.accent}</Tr></span>
             </h2>
           </div>

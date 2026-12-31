@@ -42,7 +42,7 @@ export function TripPageActions({ slug, title }: { slug: string; title: string }
   );
 }
 
-/** Floating pill with the saved count and the compare list, on every public page. */
+/** Floating pill with the saved count and the compare list, beside the WhatsApp button on every public page. */
 export function ShortlistBar() {
   const saved = useList("saved");
   const compare = useList("compare");
@@ -51,7 +51,7 @@ export function ShortlistBar() {
   if (path.startsWith("/compare") && !saved.length) return null;
   const onTrip = /^\/(?:(?:de|fr|es)\/)?trip\/[^/]+\/?$/.test(path);
   return (
-    <div className={cn("fixed left-4 z-40 flex items-center gap-1 rounded-full border border-line bg-card/95 p-1 shadow-[0_18px_40px_-20px_oklch(0.2_0.04_170/0.6)] backdrop-blur", onTrip ? "bottom-[calc(6rem+env(safe-area-inset-bottom))] lg:bottom-6" : "bottom-6")}>
+    <div className={cn("fixed left-[4.5rem] z-40 flex items-center gap-1 rounded-full border border-line bg-card/95 p-1 shadow-[0_18px_40px_-20px_oklch(0.2_0.04_170/0.6)] backdrop-blur", "sm:left-[5.5rem] lg:bottom-10 lg:left-[6.5rem]", onTrip ? "bottom-(--above-bar)" : "bottom-5")}>
       {saved.length ? (
         <Link href="/saved/" className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-bold hover:bg-snow-2">
           <Heart className="size-4 fill-crimson text-crimson" aria-hidden /> {saved.length}<span className="sr-only"> saved trips</span><span className="hidden sm:inline">Saved</span>
@@ -59,10 +59,10 @@ export function ShortlistBar() {
       ) : null}
       {compare.length && !path.startsWith("/compare") ? (
         <>
-          <Link href={`/compare/?trips=${compare.join(",")}`} className="inline-flex items-center gap-1.5 rounded-full bg-pine px-3.5 py-2 text-sm font-bold text-white hover:bg-pine-deep">
+          <Link href={`/compare/?trips=${compare.join(",")}`} className="inline-flex items-center gap-1.5 rounded-full bg-pine px-3 py-2 text-sm font-bold text-white hover:bg-pine-deep">
             <GitCompareArrows className="size-4" aria-hidden /> Compare {compare.length}/{COMPARE_MAX}
           </Link>
-          <button type="button" onClick={() => setList("compare", [])} className="grid size-8 place-items-center rounded-full text-muted hover:bg-snow-2" aria-label="Clear compare list"><X className="size-4" aria-hidden /></button>
+          <button type="button" onClick={() => setList("compare", [])} className="grid size-7 place-items-center rounded-full text-muted sm:size-8 hover:bg-snow-2" aria-label="Clear compare list"><X className="size-4" aria-hidden /></button>
         </>
       ) : null}
     </div>

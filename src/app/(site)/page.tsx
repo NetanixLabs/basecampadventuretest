@@ -123,7 +123,7 @@ export default function HomePage() {
       <section id="find" className="scroll-mt-24 py-14 sm:py-16 lg:py-20">
         <div className="mx-auto max-w-site px-4 sm:px-6 lg:px-6">
           <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <SectionHeading eyebrow={copy.find.eyebrow} lines={headingLines(copy.find.heading)} />
+            <SectionHeading className="lg:[--title-room:calc(100vw-29rem)]" eyebrow={copy.find.eyebrow} lines={headingLines(copy.find.heading)} />
             <Reveal className="max-w-sm">
               {copy.find.intro ? <p className="text-ink-soft">{copy.find.intro}</p> : null}
               <Link href="/trip/" className="mt-3 inline-block border-b-2 border-ink pb-1 text-sm font-bold">Explore the full collection</Link>
@@ -141,7 +141,7 @@ export default function HomePage() {
       <section className="bg-pine relative overflow-hidden pt-7 pb-10 text-white sm:pt-8 sm:pb-12 lg:pt-9 lg:pb-14 dark:bg-pine-deep">
         <div className="mx-auto max-w-site px-4 sm:px-6 lg:px-6">
           <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <SectionHeading tone="dark" eyebrow={copy.regions.eyebrow} lines={headingLines(copy.regions.heading)} />
+            <SectionHeading className="lg:[--title-room:calc(100vw-29rem)]" tone="dark" eyebrow={copy.regions.eyebrow} lines={headingLines(copy.regions.heading)} />
             <Reveal className="max-w-sm">
               {copy.regions.intro ? <p className="text-white/80">{copy.regions.intro}</p> : null}
             </Reveal>
@@ -170,8 +170,8 @@ export default function HomePage() {
       {copy.story.show ? (
       <section className="story-community border-t border-line py-10 sm:py-11 lg:py-14">
         <div className="mx-auto grid max-w-site gap-8 px-4 sm:px-6 lg:grid-cols-[0.85fr_1.35fr] lg:items-start lg:gap-10 lg:px-6">
-          <div className="relative isolate lg:sticky lg:top-28">
-            <SectionHeading eyebrow={copy.story.eyebrow} lines={headingLines(copy.story.heading)} />
+          <div className="@container relative isolate lg:sticky lg:top-28">
+            <SectionHeading column eyebrow={copy.story.eyebrow} lines={headingLines(copy.story.heading)} />
             <div className="relative mt-5">
             <PhotoGlow src={about.src} strength="lg" />
             <div className="relative aspect-[15/7] overflow-hidden rounded-xl bg-snow-2">

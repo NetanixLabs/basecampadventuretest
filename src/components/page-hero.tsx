@@ -5,6 +5,7 @@ import { JsonLd } from "@/components/json-ld";
 import { LineReveal, Reveal } from "@/components/motion";
 import { breadcrumbLd } from "@/lib/seo";
 import { cropFor } from "@/lib/banner";
+import { fitTitle } from "@/lib/fit-title";
 import { imageSize } from "@/lib/image-size";
 import { cn } from "@/lib/utils";
 
@@ -57,14 +58,17 @@ export function PageHero({
   children?: React.ReactNode;
   size?: "md" | "lg";
 }) {
+  const text = accent ? `${title} ${accent}` : title;
+  // A long title takes the whole row, with the intro below it instead of beside it.
+  const beside = Boolean(intro) && text.length <= 26;
   return (
     <section className="pt-[5.5rem] lg:pt-[6.25rem]">
       <div className="mx-auto max-w-site px-4 pt-6 sm:px-6 lg:px-6">
         <Reveal y={8}>
           <Breadcrumbs items={crumbs} />
         </Reveal>
-        <div className="mt-8 grid gap-6 lg:grid-cols-[1.3fr_1fr] lg:items-end">
-          <div>
+        <div className={cn("mt-8 grid grid-cols-1 gap-6", beside && "lg:grid-cols-[1.3fr_1fr] lg:items-end")}>
+          <div className="@container min-w-0">
             <Reveal y={8} delay={0.05}>
               <p className="eyebrow text-pine">{eyebrow}</p>
             </Reveal>
@@ -73,12 +77,13 @@ export function PageHero({
               immediate
               delay={0.08}
               lines={accent ? [<span key="t">{title} <span className="accent-word">{accent}</span></span>] : [title]}
+              style={fitTitle(text, "clamp(2.3rem, 5.4vw, 4.5rem)")}
               className="font-display mt-3 text-[clamp(2.3rem,5.4vw,4.5rem)] leading-[1.02] text-ink"
             />
           </div>
           {intro ? (
             <Reveal delay={0.2} y={10}>
-              <div className="max-w-xl text-lg leading-relaxed text-ink-soft lg:pb-2">{intro}</div>
+              <div className={cn("text-lg leading-relaxed text-ink-soft lg:pb-2", beside ? "max-w-xl" : "max-w-3xl")}>{intro}</div>
             </Reveal>
           ) : null}
         </div>

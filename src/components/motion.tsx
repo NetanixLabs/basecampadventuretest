@@ -86,9 +86,11 @@ export function LineReveal({
   delay = 0,
   as = "h2",
   immediate = false,
+  style,
 }: {
   lines: React.ReactNode[];
   className?: string;
+  style?: React.CSSProperties;
   delay?: number;
   as?: "h1" | "h2" | "p" | "span";
   immediate?: boolean;
@@ -98,9 +100,9 @@ export function LineReveal({
   if (immediate) {
     const Plain = as;
     return (
-      <Plain className={className}>
+      <Plain className={className} style={style}>
         {lines.map((line, i) => (
-          <span key={i} className="block overflow-hidden pb-[0.06em]">
+          <span key={i} className="-mb-[0.12em] block overflow-hidden pb-[0.18em]">
             <span className="line-rise block" style={{ animationDelay: `${delay + i * 0.09}s` }}>
               {line}
             </span>
@@ -114,15 +116,16 @@ export function LineReveal({
   return (
     <Tag
       className={className}
+      style={style}
       initial={reduce ? false : "hidden"}
       {...trigger}
       variants={{ hidden: {}, show: { transition: { delayChildren: delay, staggerChildren: 0.09 } } }}
     >
       {lines.map((line, i) => (
-        <span key={i} className="block overflow-hidden pb-[0.06em]">
+        <span key={i} className="-mb-[0.12em] block overflow-hidden pb-[0.18em]">
           <motion.span
             className="block"
-            variants={{ hidden: { y: "110%", rotate: 2 }, show: { y: 0, rotate: 0, transition: { duration: 0.9, ease: EASE } } }}
+            variants={{ hidden: { y: "135%", rotate: 1 }, show: { y: 0, rotate: 0, transition: { duration: 0.9, ease: EASE } } }}
           >
             {line}
           </motion.span>

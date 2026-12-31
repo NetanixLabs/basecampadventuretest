@@ -9,6 +9,7 @@ import { Accent } from "@/components/section-heading";
 import { ReviewText } from "@/components/review-text";
 import { ShowMore } from "@/components/show-more";
 import { getAllReviews, getGoogleReviews, getTripadvisor, getTrustindexReviews, getVideoReviews, pageSeo } from "@/lib/content";
+import { fitTitle } from "@/lib/fit-title";
 import { reviewer } from "@/lib/reviewer";
 import { meta } from "@/lib/seo";
 import { formatDate } from "@/lib/utils";
@@ -42,7 +43,7 @@ export default function TestimonialsPage() {
       <header className="mx-auto max-w-site px-4 pt-10 sm:px-6 sm:pt-12">
         <Breadcrumbs items={[{ name: "Reviews", path: "/testimonials/" }]} />
         <p className="eyebrow mt-8 text-pine">{total} published review entries · Three platforms</p>
-        <h1 className="font-display mt-3 text-[clamp(2.75rem,5vw,5rem)] leading-tight tracking-tight">Their journeys. <Accent>Their words.</Accent></h1>
+        <h1 style={fitTitle("Their journeys. Their words.", "clamp(2.75rem, 5vw, 5rem)", { width: "(100vw - 2rem)" })} className="font-display mt-3 text-[clamp(2.75rem,5vw,5rem)] leading-tight tracking-tight">Their journeys. <Accent>Their words.</Accent></h1>
         <nav aria-label="Review collections" className="mt-6 flex flex-wrap gap-3 text-sm font-semibold text-pine">{[{label:"Video stories",id:"video-stories"},{label:"Tripadvisor",id:"tripadvisor-reviews"},{label:"Google",id:"google-reviews"},{label:"Trustindex",id:"trustindex-reviews"}].map(item => <a key={item.id} href={`#${item.id}`} className="rounded-full border border-pine/20 px-4 py-2 hover:bg-pine/5">{item.label}</a>)}</nav>
       </header>
       <section id="video-stories" className="testimonial-video-showcase relative mt-8 scroll-mt-28 overflow-hidden border-y border-line bg-snow-2 px-4 py-10 sm:px-6 sm:py-12">

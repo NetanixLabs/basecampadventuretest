@@ -9,6 +9,7 @@ import { Accent, SectionHeading } from "@/components/section-heading";
 import { TripExplorer } from "@/components/trip-explorer";
 import { TripGrid } from "@/components/trip-grid";
 import { getLiveTerms } from "@/lib/content";
+import { fitHeadings } from "@/lib/fit-title";
 import { abs, itemListLd } from "@/lib/seo";
 import type { PostCard, Term, TripCard } from "@/lib/types";
 
@@ -109,8 +110,8 @@ export function CollectionPage({
         <section className="border-t border-line bg-card py-20">
           <div className="mx-auto grid max-w-site gap-10 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr]">
             <SectionHeading eyebrow={`About ${term.name}`} lines={["Know the", <Accent key="g">ground.</Accent>]} />
-            <Reveal>
-              <div className="prose-trail" dangerouslySetInnerHTML={{ __html: term.description }} />
+            <Reveal className="@container min-w-0">
+              <div className="prose-trail" dangerouslySetInnerHTML={{ __html: fitHeadings(term.description) }} />
             </Reveal>
           </div>
         </section>

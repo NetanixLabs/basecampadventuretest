@@ -66,7 +66,7 @@ export function Testimonials({ reviews, tripadvisor }: { reviews: R[]; tripadvis
         <div className="grid gap-5">
           <div className="min-w-0">
           <p className="eyebrow text-pine">Testimonials</p>
-          <h2 className="font-display mt-3 text-[clamp(2.25rem,3.2vw,3.5rem)] leading-[1.05] tracking-tight">In their<br /><Accent>own words.</Accent></h2>
+          <h2 className="font-display mt-3 text-[clamp(2.25rem,3.2vw,3.5rem)] leading-[1.05] tracking-tight">In their <Accent>own words.</Accent></h2>
 
           </div>
           <div className="min-w-0 w-full overflow-hidden py-2">

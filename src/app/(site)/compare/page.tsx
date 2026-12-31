@@ -46,7 +46,7 @@ export default async function ComparePage({ searchParams }: Props) {
                     <th key={t.slug} scope="col" className="px-2 pb-4 align-top font-normal">
                       <div className="overflow-hidden rounded-2xl border border-line bg-card shadow-sm">
                         <div className="relative aspect-[3/2] bg-snow-2">{t.cover ? <Image src={t.cover.src} alt={t.cover.alt || t.title} fill sizes="(max-width: 768px) 60vw, 28vw" className="object-cover" /> : null}<RemoveFromCompare slug={t.slug} /></div>
-                        <div className="p-4"><Link href={`/trip/${t.slug}/`} className="font-display line-clamp-2 text-lg leading-snug hover:text-pine">{t.title}</Link></div>
+                        <div className="p-4"><Link href={`/trip/${t.slug}/`} className="font-display line-clamp-2 pb-[0.14em] text-lg leading-snug hover:text-pine">{t.title}</Link></div>
                       </div>
                     </th>
                   ))}

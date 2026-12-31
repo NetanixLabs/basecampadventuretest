@@ -1,6 +1,5 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
 /**
@@ -41,9 +40,6 @@ export function Integrations({ tawkProperty, tawkWidget, ga4, tawkDetails = true
   useEffect(() => {
     (window as Window & { __BCA_TAWK_DETAILS__?: boolean }).__BCA_TAWK_DETAILS__ = tawkDetails;
   }, [tawkDetails]);
-  const path = usePathname();
-  // Trip pages have a booking bar along the bottom on phones: the chat bubble sits above it.
-  const aboveBar = path.startsWith("/trip/") && path.split("/").filter(Boolean).length === 2;
 
   useEffect(() => {
     if (!tawkProperty) return;
@@ -53,7 +49,8 @@ export function Integrations({ tawkProperty, tawkWidget, ga4, tawkDetails = true
       zIndex: 45,
       visibility: {
         desktop: { position: "br", xOffset: 24, yOffset: 24 },
-        mobile: { position: "br", xOffset: 12, yOffset: aboveBar ? 92 : 16 },
+        // On trip pages globals.css lifts it above the booking bar ([data-booking-bar]).
+        mobile: { position: "br", xOffset: 12, yOffset: 16 },
       },
     };
     const load = () => {
@@ -69,7 +66,7 @@ export function Integrations({ tawkProperty, tawkWidget, ga4, tawkDetails = true
     };
     if (document.getElementById("tawk-script")) return;
     return whenEngaged(load, 7000);
-  }, [tawkProperty, tawkWidget, aboveBar]);
+  }, [tawkProperty, tawkWidget]);
 
   useEffect(() => {
     if (!ga4 || document.getElementById("ga4-script")) return;

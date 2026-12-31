@@ -4,6 +4,7 @@ import { ShareBar, TableOfContents } from "@/components/article-tools";
 import { Newsletter } from "@/components/newsletter";
 import { ReadingProgress, Reveal } from "@/components/motion";
 import { PageHero, type Crumb } from "@/components/page-hero";
+import { fitHeadings } from "@/lib/fit-title";
 import { PostCard } from "@/components/post-card";
 import { TripCard } from "@/components/trip-card";
 import { abs } from "@/lib/seo";
@@ -67,10 +68,10 @@ export function ArticleLayout({
           {headings.length > 2 ? <TableOfContents headings={headings} variant="side" /> : null}
         </aside>
 
-        <article className="min-w-0">
+        <article className="@container min-w-0">
           {headings.length > 2 ? <TableOfContents headings={headings} variant="inline" /> : null}
           <Reveal>
-            <div className="prose-trail mx-auto" dangerouslySetInnerHTML={{ __html: html }} />
+            <div className="prose-trail mx-auto" dangerouslySetInnerHTML={{ __html: fitHeadings(html) }} />
           </Reveal>
           <div className="mx-auto mt-14 max-w-[72ch] space-y-8 border-t border-line pt-8">
             <ShareBar url={abs(path)} title={title} />
