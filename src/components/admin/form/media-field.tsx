@@ -315,15 +315,16 @@ function IconBtn({ children, label, onClick, disabled, danger }: { children: Rea
 
 /* ----------------------------------------------- a path to a photo (text) */
 
-/** For fields that hold just the photo's address (packing list pictures, award badges). */
-export function ImagePathField({ id, value, onChange, folder }: { id: string; value: string; onChange: (v: string) => void; folder?: string }) {
+/** For fields that hold just the photo's address (packing list pictures, award badges). `noPreview`: the address has no picture on this site. */
+export function ImagePathField({ id, value, onChange, folder, noPreview }: { id: string; value: string; onChange: (v: string) => void; folder?: string; noPreview?: boolean }) {
   const [open, setOpen] = useState(false);
+  const [broken, setBroken] = useState("");
   return (
     <div className="flex items-center gap-3">
       <div className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl border border-line bg-black/5">
-        {value ? (
+        {value && !noPreview && broken !== value ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={thumb(value, 96)} alt="" className="size-full object-contain" />
+          <img src={thumb(value, 96)} alt="" onError={() => setBroken(value)} className="size-full object-contain" />
         ) : <ImagePlus className="size-5 text-muted" />}
       </div>
       <input id={id} value={value} onChange={(e) => onChange(e.target.value)} placeholder="/media/…" className={cn(inputClass, "font-mono text-[13px]")} />

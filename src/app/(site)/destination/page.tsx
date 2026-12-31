@@ -1,9 +1,10 @@
 import { TermIndex } from "@/components/term-index";
-import { getLiveTerms, termSummary } from "@/lib/content";
+import { getLiveTerms, termSummary, pageSeo } from "@/lib/content";
 import { meta } from "@/lib/seo";
 import { regionMeta } from "@/lib/site";
 
-export const metadata = meta({
+export const generateMetadata = () => meta({
+  seo: pageSeo("destination"),
   path: "/destination/",
   title: "Destinations: Everest, Annapurna, Langtang, Bhutan & Tibet",
   description: "Choose your region: Everest, Annapurna, Langtang, Manaslu, Mustang and the remote west, plus Bhutan and Tibet. Trips, prices and local guides for each.",

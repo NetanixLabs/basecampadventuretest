@@ -8,12 +8,13 @@ import { TestimonialVideoGallery } from "@/components/testimonial-video-gallery"
 import { Accent } from "@/components/section-heading";
 import { ReviewText } from "@/components/review-text";
 import { ShowMore } from "@/components/show-more";
-import { getAllReviews, getGoogleReviews, getTripadvisor, getTrustindexReviews, getVideoReviews } from "@/lib/content";
+import { getAllReviews, getGoogleReviews, getTripadvisor, getTrustindexReviews, getVideoReviews, pageSeo } from "@/lib/content";
 import { reviewer } from "@/lib/reviewer";
 import { meta } from "@/lib/seo";
 import { formatDate } from "@/lib/utils";
 
-export const metadata = meta({
+export const generateMetadata = () => meta({
+  seo: pageSeo("testimonials"),
   path: "/testimonials/",
   title: "Traveller Reviews",
   description: "Reviews from travellers who trekked and toured with Base Camp Adventure: Everest Base Camp, Annapurna, Langtang, Poon Hill and more.",

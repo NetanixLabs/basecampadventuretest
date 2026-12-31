@@ -125,7 +125,7 @@ const trips: CollectionDef = {
         { name: "title", label: "Trip name", type: "text", required: true, wide: true, placeholder: "Everest Base Camp Trek - 14 Days" },
         { name: "slug", label: "Web address", type: "text", required: true, mono: true, help: "basecampadventure.com/trip/… Changing it later keeps the old address working (an automatic redirect)." },
         { name: "code", label: "Trip code", type: "text", help: "Optional internal reference, e.g. EBC14." },
-        { name: "summary", label: "Short summary", type: "textarea", rows: 3, max: 320, wide: true, help: "One or two sentences, shown on trip cards and in search results." },
+        { name: "summary", label: "Short summary", type: "textarea", rows: 3, max: 320, wide: true, help: "One or two sentences about the trip. Used in the PDF program and the website's search, and in Google when \"Description in Google\" is empty." },
       ],
     },
     {
@@ -152,7 +152,8 @@ const trips: CollectionDef = {
           ],
         },
         {
-          name: "facts", label: "Fact list (top of the page)", type: "repeater", itemLabel: "fact", titleField: "label", collapsed: true, wide: true,
+          name: "facts", label: "Fact list", type: "repeater", itemLabel: "fact", titleField: "label", collapsed: true, wide: true,
+          help: "Notes from the old website. The trip page uses Duration (only when it isn't a plain number of days, e.g. 3-4 Days), Group Size, Destinations and Trip Type from here; other facts are not shown. Use the fields above first.",
           fields: [
             { name: "label", label: "Label", type: "text", placeholder: "Accommodation" },
             { name: "value", label: "Value", type: "text", placeholder: "Teahouse / lodge" },
@@ -190,7 +191,7 @@ const trips: CollectionDef = {
     {
       title: "Photos",
       fields: [
-        { name: "cover", label: "Main photo", type: "image", folder: "trips", wide: true, minWidth: 1600, help: "Wide landscape photos work best (at least 1600 px wide). Drag a photo onto it to replace it." },
+        { name: "cover", label: "Main photo", type: "image", folder: "trips", wide: true, minWidth: 1600, help: "Wide landscape photos work best (at least 1600 px wide). A photo you upload here opens the trip page. Drag a photo onto it to replace it." },
         { name: "gallery", label: "Gallery", type: "gallery", folder: "trips", wide: true, help: "Drag to reorder. The first photos are shown in the slider. Drop photos from your computer to add them." },
         { name: "map", label: "Route map", type: "image", folder: "trips", wide: true },
         {
@@ -223,10 +224,10 @@ const trips: CollectionDef = {
             { name: "hours", label: "Walking time", type: "number", step: 0.5, suffix: "hours" },
             { name: "distanceKm", label: "Distance", type: "number", step: 0.1, suffix: "km" },
             { name: "overnight", label: "Overnight at", type: "text", placeholder: "Phakding" },
-            { name: "accommodation", label: "Stay", type: "text", placeholder: "Teahouse" },
+            { name: "accommodation", label: "Stay", type: "text", placeholder: "Teahouse", help: "The kind of place, e.g. Hotel, Teahouse or Luxury lodge. Shown after the overnight place; empty shows \"Guest house\"." },
             { name: "meals", label: "Meals", type: "multiselect", options: MEALS },
             { name: "html", label: "What happens", type: "richtext", minimal: true, wide: true },
-            { name: "images", label: "Photos of this day", type: "gallery", folder: "trips", wide: true },
+            { name: "images", label: "Photos of this day", type: "gallery", folder: "trips", wide: true, help: "Shown when a visitor opens \"Images\" on this day. Without photos here, the website shows its own photos of the overnight place." },
           ],
         },
       ],
@@ -245,7 +246,7 @@ const trips: CollectionDef = {
         {
           name: "sections", label: "Sections", type: "repeater", itemLabel: "section", titleField: "title", collapsed: true, wide: true,
           fields: [
-            { name: "title", label: "Heading", type: "text", wide: true },
+            { name: "title", label: "Heading", type: "text", wide: true, help: "Shown above the text and in the menu bar of the trip page. If the text starts with its own heading, that one is shown." },
             { name: "html", label: "Text", type: "richtext", wide: true },
           ],
         },
@@ -363,7 +364,7 @@ const pages: CollectionDef = {
         { name: "title", label: "Title", type: "text", required: true, wide: true },
         { name: "slug", label: "Web address", type: "text", required: true, mono: true },
         { name: "cover", label: "Header photo", type: "image", folder: "pages", wide: true, minWidth: 1600 },
-        { name: "excerpt", label: "Summary", type: "textarea", rows: 2, wide: true },
+        { name: "excerpt", label: "Summary", type: "textarea", rows: 2, wide: true, help: "Used in Google when \"Description in Google\" is empty. Not shown on the page itself." },
         { name: "html", label: "Content", type: "richtext", wide: true },
       ],
     },
@@ -509,7 +510,7 @@ const videoReviews: CollectionDef = {
         { name: "title", label: "Title", type: "text", required: true, wide: true, placeholder: "Sarah from Australia on Everest Base Camp" },
         { name: "id", label: "Reference", type: "text", required: true, mono: true },
         { name: "src", label: "Video file (MP4)", type: "text", mono: true, wide: true, help: "Upload in the Media library (videos), then paste its address here." },
-        { name: "poster", label: "Still image shown before playing", type: "text", mono: true, wide: true },
+        { name: "poster", label: "Still image shown before playing", type: "text", picker: "image", folder: "videos", wide: true },
         { name: "hidden", label: "Hide from the website", type: "toggle" },
       ],
     },
@@ -700,7 +701,7 @@ export const SINGLETONS: SingletonDef[] = [
             fields: [
               { name: "title", label: "Title", type: "text" },
               { name: "href", label: "Link", type: "text", mono: true },
-              { name: "photo", label: "Photo (path)", type: "text", mono: true, wide: true },
+              { name: "photo", label: "Photo", type: "text", picker: "image", folder: "pages", wide: true },
               { name: "text", label: "Text", type: "textarea", rows: 3, wide: true },
             ],
           },

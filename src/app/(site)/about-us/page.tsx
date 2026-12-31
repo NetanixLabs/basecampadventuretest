@@ -14,7 +14,7 @@ import { site, whatsappHref } from "@/lib/site";
 
 const page = () => getPage("about-us");
 
-export const metadata = meta({
+export const generateMetadata = () => meta({
   path: "/about-us/",
   title: "About Us",
   description: "Base Camp Adventure was founded in 2009 by a local guide. Meet the Kathmandu team behind our treks, tours and climbs in Nepal, Bhutan and Tibet.",
@@ -127,7 +127,7 @@ export default function AboutPage() {
                 <StaggerItem key={sv.title} className="h-full">
                   <Link href={sv.href} className="group flex h-full flex-col overflow-hidden rounded-[1.1rem] border border-line bg-card transition-[border-color,box-shadow] duration-500 hover:border-pine/30 hover:shadow-[0_22px_48px_-26px_oklch(0.25_0.05_210/0.45)]">
                     <span className="relative block aspect-[3/2] overflow-hidden bg-snow-2">
-                      <Image src={sv.photo} alt={sv.title} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 20vw" quality={80} className="object-cover object-right-bottom transition-transform duration-[1100ms] group-hover:scale-[1.03]" />
+                      {/^(\/|https:\/\/)/.test(sv.photo ?? "") ? <Image src={sv.photo} alt={sv.title} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 20vw" quality={80} className="object-cover object-right-bottom transition-transform duration-[1100ms] group-hover:scale-[1.03]" /> : null}
                     </span>
                     <span className="flex flex-1 flex-col p-5">
                       <span className="font-display flex items-center justify-between gap-2 text-lg text-ink group-hover:text-pine">

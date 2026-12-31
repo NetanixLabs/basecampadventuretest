@@ -33,6 +33,7 @@ import {
   photo,
   termSummary,
   getHomeCopy,
+  pageSeo,
 } from "@/lib/content";
 import { headingLines } from "@/components/home/rich-heading";
 import { JsonLd } from "@/components/json-ld";
@@ -41,7 +42,8 @@ import { meta, videoLd } from "@/lib/seo";
 import { regionMeta, site } from "@/lib/site";
 import { formatDate } from "@/lib/utils";
 
-export const metadata = meta({
+export const generateMetadata = () => meta({
+  seo: pageSeo("home"),
   path: "/",
   title: "Affordable Trekking Company in Nepal",
   // The words people search for: who we are, where we are, the treks they look up, and the price.

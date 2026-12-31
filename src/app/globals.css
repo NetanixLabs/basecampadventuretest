@@ -438,6 +438,8 @@
 }
 .prose-trail .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 0.9rem; background: var(--card); }
 .prose-trail table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+/* Tables made in the admin's editor have no .table-wrap: on phones they scroll sideways themselves, so the page doesn't. */
+@media (max-width: 767px) { .prose-trail table:not(.table-wrap table) { display: block; overflow-x: auto; } }
 .prose-trail th, .prose-trail td { padding: 0.65rem 0.9rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .prose-trail th { background: var(--snow-2); color: var(--ink); font-weight: 700; }
 .prose-trail tr:last-child td { border-bottom: 0; }

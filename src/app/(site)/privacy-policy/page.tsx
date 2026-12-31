@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { PageHero } from "@/components/page-hero";
+import { pageSeo } from "@/lib/content";
 import { meta } from "@/lib/seo";
 import { site } from "@/lib/site";
 
-export const metadata = meta({
+export const generateMetadata = () => meta({
+  seo: pageSeo("privacy-policy"),
   path: "/privacy-policy/",
   title: "Privacy Policy",
   description: "How Base Camp Adventure uses the details you share through our enquiry, trip request, booking and newsletter forms, and how to ask us to change or delete them.",

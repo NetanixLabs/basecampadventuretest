@@ -16,10 +16,11 @@ export function placeOf(title: string): string {
 export function durationOf(d: Pick<ItineraryDay, "title" | "hours"> & { html?: string }) {
   const t = d.title;
   const range = t.match(/(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*(hours?|hrs?|minutes?|mins?)\b/i);
+  // The title's "5–6 hours" says more than a typed 5; a typed time that doesn't fit the title wins.
+  if (d.hours && !(range && !/^m/i.test(range[3]) && d.hours >= Number(range[1]) && d.hours <= Number(range[2]))) return `${d.hours} ${d.hours === 1 ? "hour" : "hours"}`;
   if (range) return `${range[1]}–${range[2]} ${/^m/i.test(range[3]) ? "minutes" : "hours"}`;
   const one = t.match(/(\d+(?:\.\d+)?)\s*(hours?|hrs?|minutes?|mins?)\b/i);
   if (one) return `${one[1]} ${/^m/i.test(one[2]) ? "minutes" : Number(one[1]) === 1 ? "hour" : "hours"}`;
-  if (d.hours) return `${d.hours} ${d.hours === 1 ? "hour" : "hours"}`;
   const labelled = plainDayText(d.html ?? "").match(/(?:walking|trekking|driving|travel|flight)?\s*(?:duration|time|hours)\s*[:–-]\s*(\d+(?:\.\d+)?)(?:\s*[-–]\s*(\d+(?:\.\d+)?))?\s*(hours?|hrs?|minutes?|mins?)?/i);
   if (!labelled) return null;
   const unit = /^m/i.test(labelled[3] ?? "") ? "minutes" : "hours";

@@ -3,7 +3,7 @@ import { Badge, Card, PageHeader, Stat } from "@/components/admin/ui";
 import { db } from "@/lib/admin/db";
 import { requireUser } from "@/lib/admin/guards";
 import { RESERVED_PAGES } from "@/lib/reserved-pages";
-import { fullTitle } from "@/lib/seo";
+import { DESCRIPTION_MAX, fullTitle } from "@/lib/seo-text";
 
 export const metadata = { title: "SEO health" };
 
@@ -30,7 +30,7 @@ export default async function SeoHealth() {
     if (/Archives/i.test(t)) p.push({ text: "Title still says \"Archives\" (left over from WordPress)", level: "high" });
     if (titleCount.get(t.toLowerCase())! > 1) p.push({ text: "Same title as another page", level: "high" });
     if (!seo.description && !d.summary && !d.excerpt) p.push({ text: "No description for Google", level: "high" });
-    else if (seo.description && (seo.description.length > 170 || seo.description.length < 70)) p.push({ text: `Description is ${seo.description.length} characters (aim for 120–160)`, level: "low" });
+    else if (seo.description && (seo.description.length > DESCRIPTION_MAX || seo.description.length < 70)) p.push({ text: `Description is ${seo.description.length} characters (aim for 120–155)`, level: "low" });
     const old = String(seo.title ?? d.title ?? "").match(/\b(20[12]\d)\b/);
     if (old && Number(old[1]) < year - 1) p.push({ text: `Mentions ${old[1]}: looks out of date`, level: "medium" });
     if (seo.noindex) p.push({ text: "Hidden from Google (noindex)", level: "low" });

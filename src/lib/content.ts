@@ -18,6 +18,7 @@ import type {
   Photo,
   Post,
   PostCard,
+  Seo,
   Taxonomies,
   TeamMember,
   Trip,
@@ -104,6 +105,27 @@ export function load<T>(name: string, fallback: T): T {
     return fallback;
   }
 }
+
+/**
+ * What the office typed under "Search engines & sharing" for a page with its
+ * own design (About us, Contact…). Those pages have Google texts written for
+ * them, so values still equal to the old website's import are left out.
+ */
+export function pageSeo(slug: string): Seo | null {
+  const typed = data().pages.find((p) => p.slug === slug)?.seo;
+  if (!typed) return null;
+  const old = importedPages().find((p) => p.slug === slug)?.seo;
+  const changed = (k: "title" | "description" | "ogImage") => (typed[k] && typed[k] !== old?.[k] ? typed[k] : null);
+  return { title: changed("title"), description: changed("description"), ogImage: changed("ogImage"), noindex: typed.noindex && !old?.noindex };
+}
+
+const importedPages = cache((): Page[] => {
+  try {
+    return JSON.parse(readFileSync(/*turbopackIgnore: true*/ path.join(repoDir, "pages.json"), "utf8"));
+  } catch {
+    return [];
+  }
+});
 
 /** Per-day figures the admin adds on top of the imported itinerary (distance, walking time). */
 type DayExtras = Record<string, Record<string, { distanceKm?: number; hours?: number; accommodation?: string; images?: Img[] }>>;

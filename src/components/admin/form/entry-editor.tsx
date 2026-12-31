@@ -10,6 +10,7 @@ import { Fields } from "@/components/admin/form/fields";
 import { Badge, Button } from "@/components/admin/ui";
 import { useStepUp } from "@/components/admin/step-up";
 import { deleteAction, previewAction, revisionAction, saveAction, unpublishAction } from "@/app/admin/(panel)/c/actions";
+import { RESERVED_PAGES } from "@/lib/reserved-pages";
 import { cn } from "@/lib/utils";
 
 type Data = Record<string, unknown>;
@@ -62,6 +63,7 @@ export function EntryEditor({
   const unsaved = JSON.stringify(data) !== saved;
   const title = String(data[titleField] ?? "") || `New ${def.singular}`;
   const slug = String(data[slugField] ?? "");
+  const designed = def.key === "pages" && RESERVED_PAGES.has(slug);
   const publicUrl = def.url && slug ? `${siteUrl}${def.url.replace("{slug}", slug)}` : null;
 
   const change = useCallback(
@@ -230,6 +232,11 @@ export function EntryEditor({
           </ul>
         </nav>
         <div className="min-w-0 space-y-6">
+          {designed ? (
+            <p className="rounded-2xl border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">
+              <strong>This page has its own design.</strong> The title, photo and text below are kept from the old website and don&apos;t show on it. You can change how it looks in Google: a new title, description or sharing image typed under &quot;Search engines &amp; sharing&quot; is used. Until then the page keeps its own, newer Google texts.
+            </p>
+          ) : null}
           {def.sections.map((s, i) => (
             <section key={s.title} ref={(el) => { sectionRefs.current[i] = el; }} data-index={i} className="scroll-mt-32 rounded-2xl border border-line bg-card p-5 sm:p-6">
               <h2 className="text-base font-bold">{s.title}</h2>

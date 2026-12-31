@@ -4,11 +4,12 @@ import { ContactForm } from "@/components/enquiry-forms";
 import { WhatsappIcon } from "@/components/icons";
 import { Reveal } from "@/components/motion";
 import { PageHero } from "@/components/page-hero";
-import { getTrips } from "@/lib/content";
+import { getTrips, pageSeo } from "@/lib/content";
 import { meta } from "@/lib/seo";
 import { site, whatsappHref } from "@/lib/site";
 
-export const metadata = meta({
+export const generateMetadata = () => meta({
+  seo: pageSeo("contact-us"),
   path: "/contact-us/",
   title: "Contact Us",
   description: "Talk to Base Camp Adventure in Thamel, Kathmandu: +977 985 102 9616 (24/7, WhatsApp), +977-1-4517875, info@basecampadventure.com.",

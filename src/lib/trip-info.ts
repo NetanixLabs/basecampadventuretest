@@ -66,14 +66,30 @@ function bestSeason(trip: Trip) {
   return [...new Set(seasons)].join(" and ");
 }
 
+/** The Duration fact ("3-4 Days", "1 Hour"); a plain "17 Days" follows the trip's Days number. */
+function duration(trip: Trip) {
+  const said = fact(trip, /duration/i);
+  return said && !/^\d+\s*days?$/i.test(said) ? said : `${trip.days} ${trip.days === 1 ? "Day" : "Days"}`;
+}
+
+/** Group size: the typed numbers when they say more than the "Min. 1 Pax" fact. */
+function group(trip: Trip) {
+  const { min, max } = trip.groupSize ?? { min: 1, max: null };
+  if (max) return min && min < max ? `${min}–${max} Pax` : `Max. ${max} Pax`;
+  const said = fact(trip, /group/i);
+  const saidMin = said?.match(/^min\D*(\d+)\s*pa[xc]$/i)?.[1];
+  if (said && !(saidMin && min > Number(saidMin))) return said;
+  return min ? `Min. ${min} Pax` : null;
+}
+
 export function tripInfo(trip: Trip, ctx: { region?: string | null; activity?: string | null; overrides?: InfoOverrides }): InfoItem[] {
   const o = ctx.overrides ?? {};
   const derived: Record<InfoKey, string | null> = {
-    duration: fact(trip, /duration/i) ?? `${trip.days} ${trip.days === 1 ? "Day" : "Days"}`,
+    duration: duration(trip),
     start: startPoint(trip),
     end: endPoint(trip),
     altitude: trip.maxAltitude ? `${trip.maxAltitude.toLocaleString("en-US")} m / ${Math.round(trip.maxAltitude * 3.28084).toLocaleString("en-US")} ft` : null,
-    group: fact(trip, /group/i) ?? (trip.groupSize?.min ? `Min. ${trip.groupSize.min} Pax` : null),
+    group: group(trip),
     distance: null,
     difficulty: trip.difficulty ? (DIFFICULTY[trip.difficulty] ?? trip.difficulty) : null,
     destination: fact(trip, /destination/i) ?? ctx.region ?? null,
@@ -82,7 +98,7 @@ export function tripInfo(trip: Trip, ctx: { region?: string | null; activity?: s
   };
   const typed: Partial<Record<InfoKey, string>> = trip.info ?? {};
   return (Object.keys(LABELS) as InfoKey[])
-    .filter((k) => !o.hidden?.includes(k))
+    .filter((k) => typed[k]?.trim() || !o.hidden?.includes(k))
     .map((k) => ({ key: k, label: LABELS[k], value: (typed[k]?.trim() || o[k] || derived[k] || "").trim() }))
     .filter((x) => x.value);
 }

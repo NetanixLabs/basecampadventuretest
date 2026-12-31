@@ -1,38 +1,16 @@
 import type { Metadata } from "next";
 import { site } from "@/lib/site";
 import googleListing from "@/content/google-reviews.json";
+import { bareTitle, daysCertain, fullTitle, googleDescription, sharingImage } from "@/lib/seo-text";
 import type { Img, Post, Seo, Trip } from "@/lib/types";
+
+export { bareTitle, fullTitle, tripLead } from "@/lib/seo-text";
 
 export const abs = (path: string) => (path.startsWith("http") ? path : `${site.url}${path.startsWith("/") ? "" : "/"}${path}`);
 
-/** Yoast titles carry " - Base Camp Adventure"; the root template adds it back. */
-/** The page's own title, without the company name or WordPress's automatic " Archives". */
-export function bareTitle(title: string | null | undefined) {
-  return (title ?? "")
-    .replace(/\s*[-|–]\s*Base Camp Adventure\s*$/i, "")
-    .replace(/\s+Archives$/i, "")
-    .trim();
-}
-
-/** The exact <title> a page gets: the company name is added when it fits. */
-export function fullTitle(seoTitle: string | null | undefined, title: string) {
-  const t = bareTitle(seoTitle) || title;
-  const branded = `${t} | ${site.name}`;
-  // Google shows about 60 characters; add the brand only when the whole title still fits.
-  return branded.length <= 60 ? branded : t;
-}
-
-/** Search results show about 160 characters: cut longer text at a word, with an ellipsis. */
-function clip(text: string, max = 160) {
-  const t = text.replace(/\s+/g, " ").trim();
-  if (t.length <= max) return t;
-  const cut = t.slice(0, max - 1);
-  return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), max - 30)).replace(/[\s,;:.–-]+$/, "")}…`;
-}
-
 /**
- * Page metadata. Imported Yoast values win, so titles and descriptions that
- * rank today are carried over word for word.
+ * Page metadata. What was typed in the admin (or carried over from the old
+ * website) wins and is used word for word.
  */
 export function meta({
   path,
@@ -55,7 +33,7 @@ export function meta({
   type?: "website" | "article";
   published?: string | null;
   modified?: string | null;
-  /** Put first in the description, e.g. "14 days from US$1,249 · 5.0★ (6 reviews)." */
+  /** Put first in the automatic description, e.g. "14 days from US$1,249 · 5.0★ (6 reviews)."; never added to a typed one. */
   lead?: string | null;
   /** Price for Open Graph product tags (Facebook, WhatsApp and Pinterest previews). */
   price?: number | null;
@@ -64,9 +42,8 @@ export function meta({
 }): Metadata {
   const finalTitle = bareTitle(seo?.title) || title;
   // (fullTitle() below gives the same result; kept in one place for the admin's SEO check.)
-  const base = seo?.description || description || site.description;
-  const finalDescription = clip(lead ? `${lead} ${base}` : base);
-  const imgSrc = typeof image === "string" ? image : image?.src;
+  const finalDescription = googleDescription({ typed: seo?.description, lead, fallback: description || site.description });
+  const imgSrc = sharingImage(seo?.ogImage) ?? (typeof image === "string" ? image : image?.src);
   const og = imgSrc ?? "/photos/home-banner.webp";
   return {
     title: { absolute: fullTitle(seo?.title, title) },
@@ -154,25 +131,6 @@ export function breadcrumbLd(items: { name: string; path: string }[]) {
     "@type": "BreadcrumbList",
     itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, item: abs(it.path) })),
   };
-}
-
-/**
- * "14 days from US$1,249 · 5.0★ (6 reviews) · Affordable local operator." —
- * leads the trip's search snippet. Built from the live price, so it is never
- * out of date; the value line answers the "cheap / budget / cost" searches.
- */
-export function tripLead(trip: Pick<Trip, "days" | "price" | "rating"> & { facts?: Trip["facts"] }) {
-  const price = trip.price ? `from US$${trip.price.amount.toLocaleString("en-US")}` : "";
-  const parts = [daysCertain(trip) ? `${trip.days} ${trip.days === 1 ? "day" : "days"}${price ? ` ${price}` : ""}` : price ? price.replace(/^f/, "F") : ""].filter(Boolean);
-  if (trip.rating?.count) parts.push(`${trip.rating.value.toFixed(1)}★ (${trip.rating.count} ${trip.rating.count === 1 ? "review" : "reviews"})`);
-  parts.push(trip.price ? "Affordable local operator" : "Affordable price from a local operator");
-  return `${parts.join(" · ")}.`;
-}
-
-/** The day count, unless the trip's own Duration fact says something else (e.g. "3-4 Days"). */
-function daysCertain(trip: { days: number; facts?: Trip["facts"] }) {
-  const dur = trip.facts?.find((f) => f.label === "Duration")?.value;
-  return !dur || new RegExp(`^${trip.days} Days?$`, "i").test(dur.trim());
 }
 
 const titleCase = (slug: string) => slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());

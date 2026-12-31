@@ -36,6 +36,24 @@ import { tripAlternates } from "@/lib/i18n";
 
 type Props = { params: Promise<{ slug: string }> };
 
+const words = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&[a-z]+;|&#\d+;/gi, " ").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const escapeHtml = (s: string) => s.replace(/&(?!\w+;|#\d+;)/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/**
+ * The heading typed for a section in the admin, above its text. Imported
+ * sections carry their heading inside the text already (then it isn't
+ * repeated), and "More information" is only the importer's name for the rest.
+ */
+function withHeading({ title, html }: { title: string; html: string }) {
+  const name = title.trim();
+  if (!name || /^more information$/i.test(name)) return html;
+  // Look past an opening photo or wrapper for the first real element.
+  const start = html.replace(/^(?:\s|<\/?(?:div|section|figure|p|br)\b[^>]*>|<img\b[^>]*>|<figcaption\b[^>]*>[\s\S]*?<\/figcaption>)+/i, "");
+  if (/^<h[1-6]\b/i.test(start)) return html;
+  const headings = [...html.matchAll(/<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>/gi)].map((m) => words(m[1]));
+  return headings.includes(words(name)) ? html : `<h2>${escapeHtml(name)}</h2>${html}`;
+}
+
 // New pages published from the admin render on first visit, then stay cached.
 export const dynamicParams = true;
 
@@ -89,7 +107,10 @@ export default async function TripPage({ params }: Props) {
   const activity = trip.activities[0] ? getActivity(trip.activities[0]) : null;
   const related = getRelatedTrips(trip, 3);
   const guides = region ? getGuidesForRegion(region.slug, 3) : [];
-  const sharpest = [trip.cover, ...trip.gallery].filter((x): x is NonNullable<typeof x> => Boolean(x) && x!.w >= x!.h).sort((a, b) => b.w - a.w)[0] ?? trip.cover;
+  // The main photo the office uploaded opens the slider; imported trips open with their sharpest photo.
+  const sharpest = trip.cover?.src.startsWith("/uploads/") && trip.cover.w >= trip.cover.h
+    ? trip.cover
+    : ([trip.cover, ...trip.gallery].filter((x): x is NonNullable<typeof x> => Boolean(x) && x!.w >= x!.h).sort((a, b) => b.w - a.w)[0] ?? trip.cover);
   const photos = [trip.cover, ...trip.gallery].filter((x, i, a): x is NonNullable<typeof x> => Boolean(x) && a.findIndex((y) => y?.src === x?.src) === i);
   const travellerPhotos = getTravellerPhotos(trip.slug);
   const videos = getVideosForTrip(trip.slug);
@@ -286,7 +307,7 @@ export default async function TripPage({ params }: Props) {
 
           {sections.map((s) => (
             <section key={s.id} id={s.id} className="scroll-mt-40">
-              <TripProse html={s.html} />
+              <TripProse html={withHeading(s)} />
             </section>
           ))}
 

@@ -112,7 +112,7 @@ export default async function ListPage({ params, searchParams }: { params: Promi
                   <div className="min-w-0">
                     <Link href={`/c/${def.key}/${r.id}`} className="font-semibold text-ink hover:text-pine">{r.title}</Link>
                     <p className="truncate font-mono text-xs text-muted">{def.url ? def.url.replace("{slug}", r.slug) : r.slug}</p>
-                    {def.key === "pages" && RESERVED_PAGES.has(r.slug) ? <p className="text-xs text-amber-700">Has its own designed page: only the SEO title and description are used.</p> : null}
+                    {def.key === "pages" && RESERVED_PAGES.has(r.slug) ? <p className="text-xs text-amber-700">Has its own designed page: only the Google title, description and sharing image are used.</p> : null}
                   </div>
                 </div>
               </td>

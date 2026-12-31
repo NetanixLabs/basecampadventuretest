@@ -45,7 +45,10 @@ export function Itinerary({ days }: { days: ItineraryDay[] }) {
           // Use the recorded overnight stop, the day description, or its destination.
           const place = accommodationPlaceOf(d);
           const photo = itineraryPhoto(d, place);
-          const accommodation = place ? `${place} - Guest house` : d.accommodation?.trim() || (!/departure|onward destination|fly (?:back )?home/i.test(d.title) && d.day < days.length ? "Not specified" : "");
+          // What the office typed under "Stay" (Hotel, Teahouse…) is shown; "Guest house" only when nothing was typed.
+          const stay = d.accommodation?.trim();
+          const kind = stay || (NAMES_STAY.test(place) ? "" : "Guest house");
+          const accommodation = place ? [place, kind].filter(Boolean).join(" - ") : stay || (!/departure|onward destination|fly (?:back )?home/i.test(d.title) && d.day < days.length ? "Not specified" : "");
           return (
             <li key={d.day} className="relative pb-3 pl-14">
               <span
@@ -141,11 +144,16 @@ function withoutPhotos(html: string) {
     .replace(/<p\b[^>]*>\s*<\/p>/gi, "");
 }
 
-/** Prefer the overnight destination; use that day's own gallery when supplied. */
+/** "Lodge in Phakding" and "Chhomrong Lodge" say the kind of stay already ("Lama Hotel" is a village). */
+const NAMES_STAY = /^(?:hotel|lodge|guest\s?house|tea\s?house|resort|home\s?stay|tented camp|camping|flight)\b|\b(?:lodge|guest\s?house|tea\s?house|resort|home\s?stay)$/i;
+
+/** The photos uploaded for the day come first; without any, our photos of the overnight place. */
 function itineraryPhoto(day: ItineraryDay, place: string): PlacePhoto | undefined {
-  const destination = photoOfPlace(place) ?? photoOfPlace(placeOf(day.title));
-  if (destination) return destination;
-  if (!day.images?.length) return undefined;
-  const images = day.images.map((image) => ({ src: image.src, alt: image.alt || day.title, author: "", license: "", licenseUrl: "", source: "" }));
+  const own = (day.images ?? []).filter((image) => image?.src);
+  if (!own.length) return photoOfPlace(place) ?? photoOfPlace(placeOf(day.title)) ?? undefined;
+  const images = own.map((image) => ({ src: popupSize(image.src), width: image.w || undefined, height: image.h || undefined, alt: image.alt || day.title, author: "", license: "", licenseUrl: "", source: "" }));
   return { ...images[0], name: place || `Day ${day.day}`, images: images.slice(1) };
 }
+
+/** Uploads can be 2,000 px wide and more; the small photo window gets a lighter copy. */
+const popupSize = (src: string) => (src.startsWith("/") && !src.includes("?") ? `/_next/image/?url=${encodeURIComponent(src)}&w=1200&q=80` : src);

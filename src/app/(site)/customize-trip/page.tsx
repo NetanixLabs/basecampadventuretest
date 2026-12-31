@@ -2,11 +2,12 @@ import { Suspense } from "react";
 import { PageHero } from "@/components/page-hero";
 import { Accent, SectionHeading } from "@/components/section-heading";
 import { TripRequest, type RequestTrip } from "@/components/trip-request";
-import { getTripCards } from "@/lib/content";
+import { getTripCards, pageSeo } from "@/lib/content";
 import { meta } from "@/lib/seo";
 import { site } from "@/lib/site";
 
-export const metadata = meta({
+export const generateMetadata = () => meta({
+  seo: pageSeo("customize-trip"),
   path: "/customize-trip/",
   title: "Customize Your Trip",
   description: "Tell us your dates, interests and fitness and a local guide will design a private Nepal, Bhutan or Tibet itinerary around you. Free, with no obligation.",

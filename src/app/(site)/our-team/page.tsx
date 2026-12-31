@@ -3,10 +3,11 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Stagger, StaggerItem } from "@/components/motion";
 import { PageHero } from "@/components/page-hero";
-import { getTeam } from "@/lib/content";
+import { getTeam, pageSeo } from "@/lib/content";
 import { meta } from "@/lib/seo";
 
-export const metadata = meta({
+export const generateMetadata = () => meta({
+  seo: pageSeo("our-team"),
   path: "/our-team/",
   title: "Our Team",
   description: "Meet the Base Camp Adventure team: founder Shree Ghimire, our operations manager, and the licensed trekking, climbing and cultural guides who lead every trip.",
