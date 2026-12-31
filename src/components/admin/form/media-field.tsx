@@ -327,7 +327,7 @@ export function ImagePathField({ id, value, onChange, folder, noPreview }: { id:
           <img src={thumb(value, 96)} alt="" onError={() => setBroken(value)} className="size-full object-contain" />
         ) : <ImagePlus className="size-5 text-muted" />}
       </div>
-      <input id={id} value={value} onChange={(e) => onChange(e.target.value)} placeholder="/media/…" className={cn(inputClass, "font-mono text-[13px]")} />
+      <input id={id} value={value} onChange={(e) => onChange(e.target.value)} placeholder="/media/…" className={cn(inputClass, "min-w-0 font-mono text-[13px]")} />
       <button type="button" onClick={() => setOpen(true)} className="shrink-0 rounded-full border border-line px-3 py-2 text-xs font-semibold hover:border-pine hover:text-pine">{value ? "Change" : "Choose"}</button>
       {value ? <button type="button" onClick={() => onChange("")} className="shrink-0 text-muted hover:text-red-700" aria-label="Clear"><X className="size-4" /></button> : null}
       {open ? <MediaPicker folder={folder} onClose={() => setOpen(false)} onPick={(items) => { onChange(items[0].src); setOpen(false); }} /> : null}

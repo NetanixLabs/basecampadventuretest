@@ -48,7 +48,7 @@ export function SeoField({ value, onChange, ctx }: { value: Seo; onChange: (v: S
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_minmax(0,22rem)]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
       <div className="space-y-5">
         <div>
           <Label htmlFor={`${id}t`} hint={meter((value.title ?? "").length, [35, 60], 65)} info={<>Put the main search phrase first, e.g. "Everest Base Camp Trek 14 Days: Cost & Itinerary". The company name is added when the whole title still fits in 60 characters; the preview shows the result.</>}>Title in Google</Label>

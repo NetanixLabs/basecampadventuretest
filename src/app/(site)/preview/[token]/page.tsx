@@ -1,13 +1,31 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setPreviewOverlay } from "@/lib/content";
 import { readPreview } from "@/lib/server/preview";
-import TripPage from "../../trip/[slug]/page";
-import SlugPage from "../../[slug]/page";
-import MemberPage from "../../team/[slug]/page";
+import TripPage, { generateMetadata as tripMetadata } from "../../trip/[slug]/page";
+import SlugPage, { generateMetadata as slugMetadata } from "../../[slug]/page";
+import MemberPage, { generateMetadata as memberMetadata } from "../../team/[slug]/page";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Preview", robots: { index: false, follow: false, nocache: true } };
+
+const PRIVATE = { index: false, follow: false, nocache: true };
+
+/** The link's content, with its unpublished changes switched on for this request. */
+const open = cache(async (token: string) => {
+  const p = await readPreview(token);
+  if (p) setPreviewOverlay({ key: p.key, slug: p.slug, item: p.item });
+  return p;
+});
+
+/** The title and description as they will be published, so SEO tools can check them here. Never indexed. */
+export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
+  const p = await open((await params).token);
+  if (!p) return { title: "Preview", robots: PRIVATE };
+  const props = { params: Promise.resolve({ slug: p.slug }) };
+  const m = await (p.key === "trips" ? tripMetadata(props) : p.key === "team" ? memberMetadata(props) : slugMetadata(props));
+  return { ...m, alternates: {}, robots: PRIVATE };
+}
 
 /**
  * A private preview link from the admin: the real page, with the item's
@@ -15,9 +33,8 @@ export const metadata: Metadata = { title: "Preview", robots: { index: false, fo
  */
 export default async function PreviewPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const p = await readPreview(token);
+  const p = await open(token);
   if (!p) notFound();
-  setPreviewOverlay({ key: p.key, slug: p.slug, item: p.item });
   const props = { params: Promise.resolve({ slug: p.slug }) };
   const admin = (process.env.ADMIN_URL ?? "https://admin.basecampadventure.com").replace(/\/$/, "");
   const back = p.entryId ? `${admin}/c/${p.key}/${p.entryId}` : `${admin}/c/${p.key}`;
